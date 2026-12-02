@@ -16,10 +16,14 @@
   // Which phone? iPadOS reports itself as a Mac with a touch screen.
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);
-  var ways = document.querySelector('.ways');
-  var first = isIOS ? 'way-ios' : isAndroid ? 'way-android' : 'way-desktop';
-  ways.insertBefore($(first), ways.firstChild);
-  $(first).classList.add('mine');
+  // On a phone, its own steps come first and the computer note goes away.
+  if (isIOS || isAndroid) {
+    var ways = document.querySelector('.ways');
+    var mine = $(isIOS ? 'way-ios' : 'way-android');
+    ways.insertBefore(mine, ways.firstChild);
+    mine.classList.add('mine');
+    $('way-desktop').hidden = true;
+  }
 
   // On a computer: show the address to open on the phone.
   $('addr').textContent = location.host + location.pathname.replace(/index\.html$/, '');

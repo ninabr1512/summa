@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Summa">
 <script src="boot.js?v=1"></script>
-<link rel="stylesheet" href="landing.css?v=3">
+<link rel="stylesheet" href="landing.css?v=4">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -49,60 +49,67 @@
   </section>
 
   <section class="features" aria-label="What Summa does">
-    <article class="card">
+    <div class="feature">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
-      <h2>Everything due, one list</h2>
-      <p>Netflix, the gym, ESTO 3, a car loan, the dentist's bill. Summa shows what's due today, this week and this month.</p>
-    </article>
-    <article class="card">
+      <div>
+        <h2>Everything due, one list</h2>
+        <p>Netflix, the gym, ESTO 3, a car loan, the dentist's bill. Summa shows what's due today, this week and this month.</p>
+      </div>
+    </div>
+    <div class="feature">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>
-      <h2>Pay, and it's off your mind</h2>
-      <p>Tap Pay when it's done. Direct debits move to your history by themselves. Anything late shows up first.</p>
-    </article>
-    <article class="card">
+      <div>
+        <h2>You pay, Summa keeps track</h2>
+        <p>Pay in your bank as usual, then tap Pay here to mark it done. Direct debits move to your history by themselves.</p>
+      </div>
+    </div>
+    <div class="feature">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-      <h2>No account, no bank login</h2>
-      <p>You add payments yourself. They're stored only on your phone and never sent anywhere.</p>
-    </article>
+      <div>
+        <h2>No account, no bank login</h2>
+        <p>You add payments yourself. They're stored only on your phone and never sent anywhere.</p>
+      </div>
+    </div>
   </section>
 
-  <section id="install" class="install" aria-labelledby="install-h">
-    <h2 id="install-h">Put Summa on your home screen</h2>
-    <p class="sub">It's a web app: no App Store, nothing to download. It opens full screen and works offline.</p>
+  <section id="install" class="install glass" aria-labelledby="install-h">
+    <div class="install-intro">
+      <h2 id="install-h">Put Summa on your home screen</h2>
+      <p class="sub">It's a web app: no App Store, nothing to download. It opens full screen and works offline.</p>
+      <div id="way-desktop" class="desk">
+        <p>On a computer? Summa is made for your phone. Open this address there:</p>
+        <p class="addr" id="addr">this page's address</p>
+        <p class="small-print">Or <a href="app/">try it here in the browser</a>. Data you add on this computer stays on this computer.</p>
+      </div>
+    </div>
 
     <div class="ways">
-      <article id="way-ios" class="card way">
+      <div id="way-ios" class="way">
         <h3>iPhone</h3>
         <ol>
           <li>Open <a href="app/">Summa</a> in <b>Safari</b>.</li>
           <li>Tap <b>Share</b> <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span> at the bottom of the screen.</li>
           <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
         </ol>
-      </article>
-      <article id="way-android" class="card way">
+      </div>
+      <div id="way-android" class="way">
         <h3>Android</h3>
         <ol>
           <li>Open <a href="app/">Summa</a> in <b>Chrome</b>.</li>
           <li>Tap the menu <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></span> in the top corner.</li>
           <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
         </ol>
-      </article>
-      <article id="way-desktop" class="card way">
-        <h3>On a computer</h3>
-        <p>Summa is made for your phone. Open this address there:</p>
-        <p class="addr" id="addr">this page's address</p>
-        <p class="small-print">Or <a href="app/">try it here in the browser</a>. Data you add on this computer stays on this computer.</p>
-      </article>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <p>Made in Tallinn. Your payments are never sent anywhere.</p>
-  <p class="ver">Summa <span id="ver">v0.7.6</span>, early version</p>
+  <p class="ver">Summa <span id="ver">v0.8.0</span>, early version</p>
 </footer>
 
-<script src="app/pet.js?v=0.7.6"></script>
-<script src="landing.js?v=3"></script>
+<script src="app/pet.js?v=0.8.0"></script>
+<script src="landing.js?v=4"></script>
 </body>
 </html>
