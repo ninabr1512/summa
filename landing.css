@@ -62,7 +62,10 @@ main { max-width: 1120px; margin: 0 auto; }
 
 /* Hero: one column on phones (title, CTA, pup, phone), two from 860px */
 .hero { display: grid; gap: 28px; padding: clamp(20px, 5vw, 56px) 0 28px; align-items: center; }
-@media (min-width: 860px) { .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; } }
+@media (min-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; }
+  .hero-text { margin-top: -40px; }   /* sits a little above the phone's centre */
+}
 .tag { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
 h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; color: var(--head); text-wrap: balance; }
 .lead { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 34em; }
