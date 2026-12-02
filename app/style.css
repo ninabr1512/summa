@@ -413,3 +413,32 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .tip.no-arrow::before, .tip.no-arrow::after { display: none; }
 .tip-actions { gap: 8px; }
 .tip-btn.quiet { background: none; color: var(--accent-ink); }
+
+/* Good to know: a flat panel, no glass or shadow, so it reads as info, not actions */
+.info-panel { padding: 4px 16px; border-radius: 22px; background: rgba(228, 224, 243, .75); }
+.info-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.info-row + .info-row { border-top: 1px solid rgba(40, 30, 100, .08); }
+.info-icon { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #fff; color: var(--muted); }
+.info-icon svg, .info-row .chev { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.info-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.info-title { font-size: 15px; font-weight: 600; color: var(--head); }
+.info-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.info-link { font-size: 13px; font-weight: 600; color: var(--accent-ink); margin-top: 2px; }
+.info-row .chev { flex: none; color: var(--muted); stroke-width: 2; }
+
+/* Guide card: a pale take on the pearl orb at the top of the screen */
+.pearl-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 10px; padding: 16px 16px 16px 18px;
+  border: 1px solid rgba(255, 255, 255, .85); border-radius: 22px; font: inherit; text-align: left; cursor: pointer;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), transparent 50%),
+    radial-gradient(circle at 95% 5%, rgba(160, 235, 215, .3), transparent 50%),
+    radial-gradient(circle at 5% 100%, rgba(255, 190, 215, .32), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(143, 124, 247, .22), transparent 50%),
+    #f1eef9;
+  box-shadow: 0 10px 24px rgba(143, 124, 247, .08);
+}
+.pearl-card .info-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, .85); color: var(--accent); }
+.pearl-card .info-title { font-size: 16px; font-weight: 700; color: #2b2650; }
+.pearl-card .info-sub { font-size: 14px; color: #4f4870; }
+.pearl-card .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
