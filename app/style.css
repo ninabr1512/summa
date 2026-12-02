@@ -161,7 +161,10 @@ body {
 
 /* Floating tab bar */
 /* Dock: the tab bar and the pearl add button sit side by side */
-.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; z-index: 5; }
+/* Centred with left/right instead of transform: on iPhone a transformed fixed box with a blurred
+   child drifts with the page while scrolling. The empty sides let taps through. */
+.dock { position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 10px; z-index: 5; pointer-events: none; }
+.dock > * { pointer-events: auto; }
 .tabbar {
   display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--glass-strong);
 }
