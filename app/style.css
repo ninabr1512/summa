@@ -160,12 +160,12 @@ body {
 .foot { text-align: center; font-size: 12px; color: var(--muted); margin: 26px 0 0; }
 
 /* Floating tab bar */
+/* Dock: the tab bar and the pearl add button sit side by side */
+.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; z-index: 5; }
 .tabbar {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(14px + env(safe-area-inset-bottom));
   display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--glass-strong);
 }
-.tab { width: 58px; height: 46px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.tab { width: 52px; height: 46px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .tab.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(59, 47, 181, .4); }
 
 /* Toast */
@@ -448,3 +448,27 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-sub { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1.5px solid #dcd8ea; border-radius: 14px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: #fff; resize: none; }
 .push-diag { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .push-diag b { color: var(--ink); font-weight: 600; }
+
+/* Pearl add button: the orb from the top card, small and round */
+.fab {
+  flex: none; width: 58px; height: 58px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--accent);
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0 14%, transparent 34%),
+    radial-gradient(circle at 72% 78%, rgba(143, 124, 247, .55), transparent 58%),
+    radial-gradient(circle at 22% 82%, rgba(255, 190, 215, .75), transparent 52%),
+    radial-gradient(circle at 82% 22%, rgba(160, 235, 215, .75), transparent 52%),
+    #efeaf8;
+  box-shadow: inset -5px -8px 14px rgba(124, 102, 240, .22), inset 5px 6px 12px rgba(255, 255, 255, .9), 0 10px 22px rgba(124, 102, 240, .28);
+}
+.fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.fab:active { transform: scale(.95); }
+
+/* Add picker */
+.sheet-body { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+.pick { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 14px 14px 16px; border: 1px solid #e6e2f3; border-radius: 20px; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pick .tile-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; }
+.pick-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.pick-title { font-size: 17px; font-weight: 700; }
+.pick-sub { font-size: 14px; color: var(--muted); }
+.pick .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.0';
+  var APP_VERSION = '0.9.1';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -280,7 +280,8 @@
       list.appendChild(bt);
     }
 
-    $('add-h').textContent = items.length ? 'Add a payment' : 'Add your first payment';
+    // The add tiles are for the very first payment; after that the pearl button does the job.
+    $('add-section').hidden = items.length > 0;
 
     // The pup and what it says.
     clearedNow = clearedNow && L.allClear(items, today, paid);
@@ -321,7 +322,6 @@
       .map(function (it) { return { item: it, next: L.nextDue(it, today, state.paid) }; }));
 
     $('subs-empty').hidden = subs.length > 0;
-    $('subs').querySelector('.add-small').hidden = !(subs.length > 0);   // the empty card has its own Add button
     $('subs-summary').hidden = $('subs-list').hidden = subs.length === 0;
     $('subs-month').textContent = eur.format(L.monthlyCost(subs.map(function (s) { return s.item; })));
     var yearly = subs.filter(function (s) { return s.item.period === 'year'; }).length;
@@ -344,7 +344,6 @@
       .sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : -1; });
 
     $('loans-empty').hidden = loans.length > 0;
-    $('loans').querySelector('.add-small').hidden = !(loans.length > 0);   // the empty card has its own Add button
     $('loans-summary').hidden = $('loans-list').hidden = active.length === 0;
     $('loans-done').hidden = $('loans-done-h').hidden = done.length === 0;
 
@@ -373,7 +372,6 @@
     var total = open.reduce(function (s, x) { return s + x.item.amount; }, 0);
 
     $('inv-empty').hidden = open.length > 0;
-    $('invoices').querySelector('.add-small').hidden = !(open.length > 0);   // the empty card has its own Add button
     $('inv-summary').hidden = $('inv-list').hidden = open.length === 0;
     $('inv-total').textContent = eur.format(Math.round(total * 100) / 100);
     $('inv-meta').textContent = plural(open.length, 'invoice', 'invoices') + (late ? ', ' + late + ' overdue' : '');
@@ -612,6 +610,9 @@
     setTimeout(function () { $(c.fields.name[0]).focus(); }, 50);
   }
 
+  function openPicker() { var d = $('sheet-add'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function closePicker() { var d = $('sheet-add'); if (d.close) d.close(); else d.removeAttribute('open'); }
+
   function closeSheet() {
     if (!open) return;
     var sheet = $(cfg().sheet);
@@ -844,6 +845,13 @@
     }
     else if (b.dataset.tab) toast('This tab is coming next');
     else if (b.dataset.action === 'close') closeSheet();
+    else if (b.dataset.action === 'add') {
+      // On a tab, add that kind straight away; elsewhere let the user pick.
+      var direct = { subs: 'subscription', loans: 'loan', invoices: 'invoice' }[currentView()];
+      if (direct) openSheet(direct, null); else openPicker();
+    }
+    else if (b.dataset.action === 'close-add') closePicker();
+    else if (b.dataset.pick) { closePicker(); openSheet(b.dataset.pick, null); }
     else if (b.dataset.action === 'delete') onDelete();
     else if (b.dataset.action === 'tip-pay') { setTip('pay', true); renderAll(); }
     else if (b.dataset.action === 'badge-no') { setTip('badge', true); renderAll(); }
