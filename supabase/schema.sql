@@ -13,3 +13,7 @@ create table if not exists public.push_subscriptions (
 -- Row Level Security on and no policies: the public key can't read or write this table.
 -- Only the two Edge Functions touch it, with the service role key Supabase gives them.
 alter table public.push_subscriptions enable row level security;
+
+-- The Edge Functions use the service role. Give it access explicitly, in case the project
+-- doesn't grant API access to new tables automatically.
+grant select, insert, update, delete on public.push_subscriptions to service_role;
