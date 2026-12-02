@@ -2,6 +2,6 @@
 // the key only lets anyone call the two functions, and the table is closed to it.
 // Leave them empty and the app works fully offline, just without pushes from the server.
 window.SUMMA_SERVER = {
-  url: '',   // e.g. https://abcdefgh.supabase.co
-  key: ''    // the project's publishable (anon) key
+  url: 'https://sipijgjiaghtddxjcesv.supabase.co',
+  key: 'sb_publishable_dIkTpyulc1BcIQ4I41ByAA_-VP-hWpO'   // publishable key: public by design
 };
