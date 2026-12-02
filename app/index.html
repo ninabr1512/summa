@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#efedf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Summa">
+<title>Summa: all your upcoming payments</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=0.7.5">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="top">
+  <img class="wordmark" src="logo.png" alt="Summa" width="151" height="24">
+  <button class="icon-btn glass" type="button" aria-label="Settings" data-action="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main id="home">
+  <section class="hero glass" aria-labelledby="month-label">
+    <div class="orb" aria-hidden="true"></div>
+    <p id="month-label" class="label">Still due in <span id="month-name">this month</span></p>
+    <p class="big"><span id="total-int">€0</span><span id="total-cents" class="cents">.00</span></p>
+    <p id="total-sub" class="sub">No payments yet</p>
+  </section>
+
+  <section class="pet-row" aria-label="Your Summa pup">
+    <button id="pet" class="pet" type="button" aria-label="Your Summa pup. Tap to make it hop"></button>
+    <div class="bubble">
+      <p id="bubble-main">Hi! I'll keep an eye on what's due.</p>
+      <p id="bubble-sub" class="muted">Add your first payment to start.</p>
+    </div>
+  </section>
+
+  <section id="upcoming" aria-labelledby="up-h" hidden>
+    <h2 id="up-h" class="section-h">Coming up</h2>
+    <div id="up-list"></div>
+  </section>
+
+  <section aria-labelledby="add-h">
+    <h2 id="add-h" class="section-h">Add your first payment</h2>
+    <div class="add-grid">
+      <button class="add-tile glass" type="button" data-add="subscription">
+        <span class="tile-icon sub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span>
+        <span class="tile-title">Subscription</span>
+        <span class="tile-hint">Netflix, gym, Spotify</span>
+      </button>
+      <button class="add-tile glass" type="button" data-add="loan">
+        <span class="tile-icon loan" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <span class="tile-title">Loan or instalment</span>
+        <span class="tile-hint">ESTO, Inbank, Klarna</span>
+      </button>
+      <button class="add-tile glass" type="button" data-add="invoice">
+        <span class="tile-icon inv" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+        <span class="tile-title">Invoice</span>
+        <span class="tile-hint">A bill you don't want to forget</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="sync glass" aria-labelledby="sync-h">
+    <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <div>
+      <h2 id="sync-h">Your payments stay on this phone</h2>
+      <p>Want them on all your devices? <button class="link" type="button" data-action="sync">Get notified when sync is ready</button></p>
+    </div>
+  </section>
+
+  <footer class="foot">Summa <span class="version"></span></footer>
+</main>
+
+<main id="subs" hidden>
+  <div class="view-head">
+    <h1 class="view-h">Subscriptions</h1>
+    <button class="add-small" type="button" data-add="subscription" aria-label="Add a subscription">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+    </button>
+  </div>
+
+  <section id="subs-summary" class="summary glass" aria-live="polite">
+    <p class="label">Subscriptions cost you</p>
+    <p class="mid"><span id="subs-month">€0.00</span> <span class="per">a month</span></p>
+    <p id="subs-meta" class="sub"></p>
+  </section>
+
+  <ul id="subs-list" class="pay-list glass" aria-label="Your subscriptions"></ul>
+
+  <div id="subs-empty" class="empty glass" hidden>
+    <p class="empty-title">No subscriptions yet</p>
+    <p class="sub">Netflix, the gym, cloud storage: add what you pay for regularly.</p>
+    <button class="primary" type="button" data-add="subscription">Add a subscription</button>
+  </div>
+
+  <footer class="foot">Summa <span class="version"></span></footer>
+</main>
+
+<main id="loans" hidden>
+  <div class="view-head">
+    <h1 class="view-h">Loans</h1>
+    <button class="add-small" type="button" data-add="loan" aria-label="Add a loan or instalment">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+    </button>
+  </div>
+
+  <section id="loans-summary" class="summary glass" aria-live="polite">
+    <p class="label">Loans and instalments</p>
+    <p class="mid"><span id="loans-month">€0.00</span> <span class="per">a month</span></p>
+    <p id="loans-meta" class="sub"></p>
+  </section>
+
+  <ul id="loans-list" class="pay-list glass" aria-label="Your loans and instalments"></ul>
+
+  <h2 id="loans-done-h" class="group-h" hidden>Paid off</h2>
+  <ul id="loans-done" class="pay-list glass done" aria-labelledby="loans-done-h" hidden></ul>
+
+  <div id="loans-empty" class="empty glass" hidden>
+    <p class="empty-title">No loans or instalments yet</p>
+    <p class="sub">ESTO, Inbank, Klarna, a car loan or a credit card: add anything you pay off monthly.</p>
+    <button class="primary" type="button" data-add="loan">Add a loan or instalment</button>
+  </div>
+
+  <footer class="foot">Summa <span class="version"></span></footer>
+</main>
+
+<main id="invoices" hidden>
+  <div class="view-head">
+    <h1 class="view-h">Invoices</h1>
+    <button class="add-small" type="button" data-add="invoice" aria-label="Add an invoice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+    </button>
+  </div>
+
+  <section id="inv-summary" class="summary glass" aria-live="polite">
+    <p class="label">Invoices to pay</p>
+    <p class="mid"><span id="inv-total">€0.00</span></p>
+    <p id="inv-meta" class="sub"></p>
+  </section>
+
+  <ul id="inv-list" class="pay-list glass" aria-label="Unpaid invoices"></ul>
+
+  <div id="inv-empty" class="empty glass" hidden>
+    <p class="empty-title">No invoices to pay</p>
+    <p class="sub">Got a bill from the dentist or a repair? Add it here so it doesn't slip.</p>
+    <button class="primary" type="button" data-add="invoice">Add an invoice</button>
+  </div>
+
+  <footer class="foot">Summa <span class="version"></span></footer>
+</main>
+
+<main id="paid" hidden>
+  <div class="view-head"><h1 class="view-h">Paid</h1></div>
+  <div id="paid-list"></div>
+  <div id="paid-empty" class="empty glass" hidden>
+    <p class="empty-title">Nothing paid yet</p>
+    <p class="sub">Tap Pay on a payment when it's done. Automatic payments land here on their date.</p>
+  </div>
+  <footer class="foot">Summa <span class="version"></span></footer>
+</main>
+
+<nav class="tabbar glass" aria-label="Sections">
+  <button type="button" class="tab" data-view="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button type="button" class="tab" aria-label="Subscriptions" data-view="subs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+  <button type="button" class="tab" aria-label="Loans and instalments" data-view="loans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></button>
+  <button type="button" class="tab" aria-label="Invoices" data-view="invoices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button>
+  <button type="button" class="tab" aria-label="Paid" data-view="paid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></button>
+</nav>
+
+<dialog id="sheet-subscription" class="sheet" aria-labelledby="sheet-h">
+  <form id="sub-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="sheet-h">New subscription</h2>
+      <button type="button" class="icon-btn close" data-action="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <label class="field" for="f-name">Name</label>
+    <input id="f-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Netflix" aria-describedby="e-name">
+    <p id="e-name" class="err" role="alert"></p>
+
+    <label class="field" for="f-amount">Amount</label>
+    <div class="money"><span aria-hidden="true">€</span><input id="f-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="e-amount"></div>
+    <p id="e-amount" class="err" role="alert"></p>
+
+    <fieldset class="seg-wrap">
+      <legend class="field">Billed</legend>
+      <div class="seg">
+        <label><input type="radio" name="period" value="month" checked><span>Monthly</span></label>
+        <label><input type="radio" name="period" value="year"><span>Yearly</span></label>
+      </div>
+    </fieldset>
+    <p id="e-period" class="err" role="alert"></p>
+
+    <label class="field" for="f-date">Next charge</label>
+    <p class="field-hint">Missed one? Pick its date, even if it has passed.</p>
+    <input id="f-date" name="nextDate" type="date" aria-describedby="e-date">
+    <p id="e-date" class="err" role="alert"></p>
+
+    <label class="switch" for="f-auto">
+      <span class="switch-text"><span class="switch-title">Paid automatically</span><span class="switch-hint">Direct debit or card on file. It moves to Paid by itself.</span></span>
+      <input id="f-auto" type="checkbox" role="switch" checked>
+      <span class="switch-ui" aria-hidden="true"></span>
+    </label>
+
+    <button id="f-submit" class="primary" type="submit">Add subscription</button>
+    <button id="f-delete" class="danger" type="button" data-action="delete" hidden>Delete</button>
+  </form>
+</dialog>
+
+<dialog id="sheet-loan" class="sheet" aria-labelledby="loan-h">
+  <form id="loan-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="loan-h">New loan or instalment</h2>
+      <button type="button" class="icon-btn close" data-action="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <label class="field" for="l-name">Provider or name</label>
+    <input id="l-name" name="name" type="text" list="providers" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. ESTO, Inbank, car loan" aria-describedby="le-name">
+    <datalist id="providers">
+      <option value="ESTO"><option value="ESTO 3"><option value="Inbank"><option value="Klarna"><option value="Bigbank">
+      <option value="LHV"><option value="Swedbank"><option value="SEB"><option value="Luminor"><option value="Credit card">
+    </datalist>
+    <p id="le-name" class="err" role="alert"></p>
+
+    <label class="field" for="l-amount">Monthly payment</label>
+    <div class="money"><span aria-hidden="true">€</span><input id="l-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="le-amount"></div>
+    <p id="le-amount" class="err" role="alert"></p>
+
+    <label class="field" for="l-first">Next payment</label>
+    <p class="field-hint">The first one you haven't paid. If it's overdue, pick its date anyway.</p>
+    <input id="l-first" name="firstDate" type="date" aria-describedby="le-first">
+    <p id="le-first" class="err" role="alert"></p>
+
+    <fieldset class="seg-wrap">
+      <legend class="field">How long</legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="count" checked><span>Payments left</span></label>
+        <label><input type="radio" name="mode" value="date"><span>End date</span></label>
+      </div>
+    </fieldset>
+
+    <div id="l-count-wrap">
+      <label class="field" for="l-count">Payments left, including this one</label>
+      <input id="l-count" name="count" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="e.g. 3 for ESTO 3" aria-describedby="le-count">
+      <p id="le-count" class="err" role="alert"></p>
+    </div>
+    <div id="l-date-wrap" hidden>
+      <label class="field" for="l-end">Last payment by</label>
+      <input id="l-end" name="endDate" type="date" aria-describedby="le-end">
+      <p id="le-end" class="err" role="alert"></p>
+    </div>
+
+    <p id="l-preview" class="preview" aria-live="polite"></p>
+
+    <label class="switch" for="l-auto">
+      <span class="switch-text"><span class="switch-title">Paid automatically</span><span class="switch-hint">Taken from your account each month. Leave off if you pay by hand.</span></span>
+      <input id="l-auto" type="checkbox" role="switch">
+      <span class="switch-ui" aria-hidden="true"></span>
+    </label>
+
+    <button id="l-submit" class="primary" type="submit">Add loan</button>
+    <button id="l-delete" class="danger" type="button" data-action="delete" hidden>Delete</button>
+  </form>
+</dialog>
+
+<dialog id="sheet-invoice" class="sheet" aria-labelledby="inv-h">
+  <form id="inv-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="inv-h">New invoice</h2>
+      <button type="button" class="icon-btn close" data-action="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <label class="field" for="i-name">Who to pay</label>
+    <input id="i-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Dentist, Elektrum" aria-describedby="ie-name">
+    <p id="ie-name" class="err" role="alert"></p>
+
+    <label class="field" for="i-amount">Amount</label>
+    <div class="money"><span aria-hidden="true">€</span><input id="i-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="ie-amount"></div>
+    <p id="ie-amount" class="err" role="alert"></p>
+
+    <label class="field" for="i-date">Due date</label>
+    <p class="field-hint">Already late? Pick the date it was due.</p>
+    <input id="i-date" name="dueDate" type="date" aria-describedby="ie-date">
+    <p id="ie-date" class="err" role="alert"></p>
+
+    <button id="i-submit" class="primary" type="submit">Add invoice</button>
+    <button id="i-delete" class="danger" type="button" data-action="delete" hidden>Delete</button>
+  </form>
+</dialog>
+
+<div id="toast" class="toast glass" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-undo" type="button" class="toast-undo" hidden>Undo</button></div>
+
+<script src="logic.js?v=0.7.5"></script>
+<script src="pet.js?v=0.7.5"></script>
+<script src="app.js?v=0.7.5"></script>
+</body>
+</html>

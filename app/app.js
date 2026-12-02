@@ -1,0 +1,695 @@
+/*
+ * Summa: app shell.
+ * v0.7.0: one-off invoices. v0.6: Pay button, Paid history tab, overdue payments, "Paid automatically" switch.
+ * Earlier: installable (icons, manifest, offline); subscriptions and loans can be added, edited, deleted.
+ * All payments are stored only on this device (localStorage). Nothing is sent anywhere.
+ */
+(function () {
+  'use strict';
+
+  var APP_VERSION = '0.7.5';
+  var STORE_KEY = 'summa.v1';
+  var L = SummaLogic;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---- Storage: one JSON document on this device -------------------------
+  // { version, items: [subscriptions and loans], paid: [records of paid payments] }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var data = raw ? JSON.parse(raw) : null;
+      if (data && Array.isArray(data.items)) {
+        if (!Array.isArray(data.paid)) data.paid = [];
+        return data;
+      }
+    } catch (e) { /* private mode or broken JSON: start empty */ }
+    return { version: 1, items: [], paid: [] };
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch (e) { toast("Couldn't save on this device"); return false; }
+  }
+
+  /** Change state, save, and roll back if saving fails. */
+  function commit(change) {
+    var before = JSON.stringify(state);
+    change();
+    if (save()) return true;
+    state = JSON.parse(before);
+    return false;
+  }
+
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function itemById(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+    return null;
+  }
+
+  var state = load();
+  var happyUntil = 0;
+  var lastMood = null;
+  var clearedNow = false;   // paid everything off during this visit: the pup may nap
+  var hiddenAt = 0;
+
+  // ---- The pup is alive: every 15 s it does one little move, in turn ----
+  // hop, tilt its head, lick (tongue in and out). Only when awake and calm, on the home screen.
+
+  var MOVE_MS = 15000, MOVES = ['hop', 'tilt', 'lick'];
+  var moveIndex = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  setInterval(function () {
+    if (document.hidden || currentView() !== 'home' || open) return;
+    if (lastMood !== 'idle' && lastMood !== 'hello') return;
+    var kind = MOVES[moveIndex % MOVES.length];
+    moveIndex++;
+    if (kind === 'hop' && reduceMotion) return;
+    SummaPet.move($('pet'), kind);
+  }, MOVE_MS);
+
+  // ---- Formatting --------------------------------------------------------
+
+  var eur = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
+
+  function dateFromISO(iso) { var p = iso.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function shortDate(iso) { return dateFromISO(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function longDate(iso) { return dateFromISO(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function monthYear(iso) { return dateFromISO(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); }
+  function monthLong(ym) { return dateFromISO(ym + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+
+  function when(o) {
+    if (o.group === 'today') return 'today';
+    if (o.group === 'tomorrow') return 'tomorrow';
+    if (o.group === 'week') return 'in ' + o.inDays + ' days';
+    return 'on ' + shortDate(o.date);
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function monthShort(iso) { return dateFromISO(iso).toLocaleDateString('en-GB', { month: 'short' }); }
+
+  /**
+   * Paid ahead: the user already paid a payment that isn't due yet, so the next open one
+   * belongs to a later period. Returns that paid record, or null.
+   */
+  function paidAhead(item, date, today) {
+    if (!date || date <= today || item.type === 'invoice' || L.isAuto(item)) return null;
+    var ahead = state.paid.filter(function (r) { return r.itemId === item.id && r.dueDate >= today && r.dueDate < date; });
+    return ahead.length ? ahead.sort(function (a, b) { return a.dueDate < b.dueDate ? 1 : -1; })[0] : null;
+  }
+
+  var GROUP_TITLES = { today: 'Today', tomorrow: 'Tomorrow', week: 'This week', later: 'Next 30 days' };
+
+  /** Second line of a payment row. */
+  function metaFor(item, date, today, withNext) {
+    var late = date && date < today;
+    var ahead = paidAhead(item, date, today);
+    if (ahead) {
+      return 'Paid for ' + monthShort(ahead.dueDate) + ' · next ' + shortDate(date);
+    }
+    var dateText = late ? 'overdue since ' + shortDate(date) : (withNext ? 'next ' : '') + (date ? shortDate(date) : '');
+    if (item.type === 'invoice') {
+      if (!date) return 'Paid';
+      return late ? 'Overdue since ' + shortDate(date) : 'Due ' + (date === today ? 'today' : shortDate(date));
+    }
+    if (item.type === 'loan') {
+      var left = L.paymentsLeft(item, today, state.paid);
+      if (!date) return 'Paid off';
+      return (left === 1 ? 'Last payment' : plural(left, 'payment', 'payments') + ' left') + ' · ' + dateText;
+    }
+    return (item.period === 'year' ? 'Yearly' : 'Monthly') + ' · ' + dateText;
+  }
+
+  // ---- Rows --------------------------------------------------------------
+
+  /**
+   * One payment row: the main part opens the item for editing;
+   * manual payments get a Pay button, automatic ones an "Auto" tag.
+   */
+  function row(item, date, today, withNext) {
+    var li = el('li', 'pay-row' + (date && date < today ? ' late' : ''));
+    var b = el('button', 'pay');
+    b.type = 'button';
+    b.dataset.edit = item.id;
+    var icon = document.querySelector('.add-tile[data-add="' + item.type + '"] .tile-icon').cloneNode(true);
+    icon.classList.add('small');
+    var text = el('span', 'pay-text');
+    var meta = metaFor(item, date, today, withNext);
+    text.appendChild(el('span', 'pay-name', item.name));
+    text.appendChild(el('span', 'pay-meta', meta));
+    b.appendChild(icon); b.appendChild(text);
+    b.appendChild(el('span', 'pay-amt', eur.format(item.amount)));
+    b.setAttribute('aria-label', item.name + ', ' + eur.format(item.amount) + ', ' + meta + '. Edit');
+    li.appendChild(b);
+
+    if (date && !L.isAuto(item)) {
+      // Already paid for this period? Then the button pays the NEXT one, and says so.
+      var ahead = paidAhead(item, date, today);
+      var pay = el('button', ahead ? 'pay-btn next' : 'pay-btn', ahead ? 'Pay ' + monthShort(date) : 'Pay');
+      pay.type = 'button';
+      pay.dataset.pay = item.id;
+      pay.dataset.date = date;
+      pay.setAttribute('aria-label', (ahead ? 'Pay early for ' + monthShort(date) + ': ' : 'Mark as paid: ') +
+        item.name + ', ' + shortDate(date));
+      if (ahead) li.classList.add('ahead');
+      li.appendChild(pay);
+    } else if (date) {
+      li.appendChild(el('span', 'auto-tag', 'Auto'));
+    }
+    return li;
+  }
+
+  // ---- Home --------------------------------------------------------------
+
+  function renderHome(today) {
+    var items = state.items, paid = state.paid;
+
+    $('month-name').textContent = dateFromISO(today).toLocaleString('en-GB', { month: 'long' });
+    var m = L.monthSummary(items, today, paid);
+    var late = L.overdue(items, paid, today);
+    var lateSum = late.reduce(function (s, o) { return s + o.amount; }, 0);
+    var parts = eur.format(m.total).split('.');
+    $('total-int').textContent = parts[0];
+    $('total-cents').textContent = '.' + (parts[1] || '00');
+    $('total-sub').textContent = !items.length ? 'No payments yet'
+      : (m.count === 0 ? 'Nothing else due this month' : plural(m.count, 'payment', 'payments') + ' left this month') +
+        (late.length ? ', plus ' + eur.format(Math.round(lateSum * 100) / 100) + ' overdue' : '');
+
+    var up = L.upcoming(items, today, 30, paid);
+    var list = $('up-list');
+    list.textContent = '';
+    $('upcoming').hidden = !items.length;
+
+    function group(title, cls, entries) {
+      list.appendChild(el('h3', 'group-h' + (cls ? ' ' + cls : ''), title));
+      var card = el('ul', 'pay-list glass');
+      entries.forEach(function (o) { card.appendChild(row(o.item, o.date, today, false)); });
+      list.appendChild(card);
+    }
+    if (late.length) group('Overdue', 'late', late);
+    if (items.length && !up.length && !late.length) list.appendChild(el('p', 'empty-note', 'Nothing due in the next 30 days.'));
+    var byGroup = {};
+    up.forEach(function (o) { (byGroup[o.group] = byGroup[o.group] || []).push(o); });
+    ['today', 'tomorrow', 'week', 'later'].forEach(function (g) { if (byGroup[g]) group(GROUP_TITLES[g], '', byGroup[g]); });
+
+    $('add-h').textContent = items.length ? 'Add a payment' : 'Add your first payment';
+
+    // The pup and what it says.
+    clearedNow = clearedNow && L.allClear(items, today, paid);
+    var mood = L.petState(items, today, Date.now() < happyUntil, paid, clearedNow);
+    lastMood = mood;
+    SummaPet.render($('pet'), mood);
+    var next = up[0], first = late[0];
+    var later = next ? null : L.upcoming(items, today, 400, paid)[0];
+    var say = {
+      hello: ["Hi! I'll keep an eye on what's due.", 'Add your first payment to start.'],
+      worried: first ? [first.item.name + ' was due ' + shortDate(first.date) + '.',
+                        late.length > 1 ? late.length + ' payments are waiting. Tap Pay when done.'
+                                        : "Tap Pay when it's done."] : ['', ''],
+      happy: ['Got it!', next ? 'Next up: ' + next.item.name + ', ' + when(next) + '.' : "I'll keep watch."],
+      sleeping: ['All paid. Nothing due this week.', 'Nap time. Wake me if something comes up.'],
+      idle: next ? ['Next up: ' + next.item.name + ', ' + when(next) + '.', eur.format(next.amount)]
+        : later ? ['All quiet this month.', 'Next: ' + later.item.name + ' on ' + shortDate(later.date) + '.'] : ['All quiet.', 'Nothing else to pay.']
+    }[mood];
+    $('bubble-main').textContent = say[0];
+    $('bubble-sub').textContent = say[1];
+    $('pet').setAttribute('aria-label', 'Your Summa pup, ' + (mood === 'hello' ? 'saying hi' : mood) + '. Tap to make it hop');
+  }
+
+  // ---- Subscriptions tab -------------------------------------------------
+
+  function sortByNext(list) {
+    return list.sort(function (a, b) {
+      var x = a.next || '9999', y = b.next || '9999';
+      return x < y ? -1 : x > y ? 1 : a.item.name.localeCompare(b.item.name);
+    });
+  }
+
+  function renderSubs(today) {
+    var subs = sortByNext(state.items.filter(function (it) { return it.type === 'subscription'; })
+      .map(function (it) { return { item: it, next: L.nextDue(it, today, state.paid) }; }));
+
+    $('subs-empty').hidden = subs.length > 0;
+    $('subs-summary').hidden = $('subs-list').hidden = subs.length === 0;
+    $('subs-month').textContent = eur.format(L.monthlyCost(subs.map(function (s) { return s.item; })));
+    var yearly = subs.filter(function (s) { return s.item.period === 'year'; }).length;
+    $('subs-meta').textContent = plural(subs.length, 'subscription', 'subscriptions') +
+      (yearly ? ', yearly ones counted as 1/12' : '');
+
+    var list = $('subs-list');
+    list.textContent = '';
+    subs.forEach(function (s) { list.appendChild(row(s.item, s.next, today, true)); });
+  }
+
+  // ---- Loans tab ---------------------------------------------------------
+
+  function renderLoans(today) {
+    var paid = state.paid;
+    var loans = state.items.filter(function (it) { return it.type === 'loan'; });
+    var active = sortByNext(loans.filter(function (it) { return L.paymentsLeft(it, today, paid) > 0; })
+      .map(function (it) { return { item: it, next: L.nextDue(it, today, paid) }; }));
+    var done = loans.filter(function (it) { return L.paymentsLeft(it, today, paid) === 0; })
+      .sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : -1; });
+
+    $('loans-empty').hidden = loans.length > 0;
+    $('loans-summary').hidden = $('loans-list').hidden = active.length === 0;
+    $('loans-done').hidden = $('loans-done-h').hidden = done.length === 0;
+
+    $('loans-month').textContent = eur.format(L.monthlyLoans(loans, today, paid));
+    var left = active.reduce(function (s, a) { return s + L.leftToPay(a.item, today, paid); }, 0);
+    var lastEnd = active.reduce(function (d, a) { return a.item.lastDate > d ? a.item.lastDate : d; }, '');
+    $('loans-meta').textContent = active.length
+      ? eur.format(Math.round(left * 100) / 100) + ' left to pay, last payment in ' + monthYear(lastEnd)
+      : '';
+
+    var list = $('loans-list');
+    list.textContent = '';
+    active.forEach(function (a) { list.appendChild(row(a.item, a.next, today)); });
+    var dl = $('loans-done');
+    dl.textContent = '';
+    done.forEach(function (it) { dl.appendChild(row(it, null, today)); });
+  }
+
+  // ---- Invoices tab ------------------------------------------------------
+
+  function renderInvoices(today) {
+    var open = sortByNext(state.items.filter(function (it) { return it.type === 'invoice'; })
+      .map(function (it) { return { item: it, next: L.nextDue(it, today, state.paid) }; })
+      .filter(function (x) { return x.next; }));
+    var late = open.filter(function (x) { return x.next < today; }).length;
+    var total = open.reduce(function (s, x) { return s + x.item.amount; }, 0);
+
+    $('inv-empty').hidden = open.length > 0;
+    $('inv-summary').hidden = $('inv-list').hidden = open.length === 0;
+    $('inv-total').textContent = eur.format(Math.round(total * 100) / 100);
+    $('inv-meta').textContent = plural(open.length, 'invoice', 'invoices') + (late ? ', ' + late + ' overdue' : '');
+    var list = $('inv-list');
+    list.textContent = '';
+    open.forEach(function (x) { list.appendChild(row(x.item, x.next, today)); });
+  }
+
+  // ---- Paid tab (history) --------------------------------------------------
+
+  function renderPaid() {
+    var groups = L.historyByMonth(state.paid);
+    var box = $('paid-list');
+    box.textContent = '';
+    $('paid-empty').hidden = groups.length > 0;
+    groups.forEach(function (g) {
+      var h = el('h3', 'group-h month-h');
+      h.appendChild(el('span', null, monthLong(g.month)));
+      h.appendChild(el('span', 'month-total', eur.format(g.total)));
+      box.appendChild(h);
+      var ul = el('ul', 'pay-list glass');
+      g.records.forEach(function (r) { ul.appendChild(historyRow(r)); });
+      box.appendChild(ul);
+    });
+  }
+
+  function historyRow(r) {
+    var li = el('li', 'pay-row');
+    var main = el('div', 'pay static');
+    var icon = document.querySelector('.add-tile[data-add="' + r.type + '"] .tile-icon').cloneNode(true);
+    icon.classList.add('small', 'done-icon');
+    var text = el('span', 'pay-text');
+    text.appendChild(el('span', 'pay-name', r.name));
+    var meta = r.auto ? 'Paid automatically · ' + shortDate(r.dueDate)
+      : 'Paid ' + shortDate(r.paidAt) + (r.dueDate !== r.paidAt ? ' · was due ' + shortDate(r.dueDate) : '');
+    text.appendChild(el('span', 'pay-meta', meta));
+    main.appendChild(icon); main.appendChild(text);
+    main.appendChild(el('span', 'pay-amt', eur.format(r.amount)));
+    li.appendChild(main);
+    if (!r.auto) {
+      // Undo a manual payment: two taps, so it can't happen by accident.
+      var u = el('button', 'undo-btn', 'Undo');
+      u.type = 'button';
+      u.dataset.unpay = r.itemId + '|' + r.dueDate;
+      u.setAttribute('aria-label', 'Mark ' + r.name + ', ' + shortDate(r.dueDate) + ', as not paid');
+      li.appendChild(u);
+    }
+    return li;
+  }
+
+  // ---- Views (home and tabs) ---------------------------------------------
+
+  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid'];
+
+  function currentView() {
+    var v = location.hash.replace('#', '');
+    return VIEWS.indexOf(v) > -1 ? v : 'home';
+  }
+
+  function showView() {
+    var v = currentView();
+    VIEWS.forEach(function (k) { $(k).hidden = k !== v; });
+    document.querySelectorAll('.tab[data-view]').forEach(function (t) {
+      var on = t.dataset.view === v;
+      t.classList.toggle('on', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function renderAll() {
+    var today = L.todayISO();
+    // Automatic payments that came due move to Paid by themselves.
+    var settled = L.settleAuto(state.items, state.paid, today);
+    if (settled.length) commit(function () { state.paid = state.paid.concat(settled); });
+    renderHome(today); renderSubs(today); renderLoans(today); renderInvoices(today); renderPaid();
+  }
+
+  // ---- Paying --------------------------------------------------------------
+
+  function pay(itemId, date) {
+    var item = itemById(itemId);
+    if (!item) return;
+    var today = L.todayISO();
+    var early = date > today && L.diffDays(today, date) > 7;
+    var rec = L.payRecord(item, date, today);
+    if (!commit(function () { state.paid.push(rec); })) return;
+    clearedNow = L.allClear(state.items, L.todayISO(), state.paid);
+    happyUntil = Date.now() + 3500;
+    renderAll();
+    setTimeout(renderAll, 3600);
+    toast(item.name + (item.type === 'invoice' ? ' paid' : ': ' + monthShort(date) + (early ? ' paid in advance' : ' paid')),
+          function () { unpay(itemId, date, true); });
+  }
+
+  function unpay(itemId, date, quiet) {
+    if (!commit(function () {
+      state.paid = state.paid.filter(function (r) { return !(r.itemId === itemId && r.dueDate === date); });
+    })) return;
+    renderAll();
+    if (!quiet) toast('Moved back to unpaid');
+  }
+
+  var armedUndo = null, undoTimer = null;
+  function onUndoTap(btn) {
+    if (armedUndo !== btn) {
+      if (armedUndo) { armedUndo.textContent = 'Undo'; armedUndo.classList.remove('armed'); }
+      armedUndo = btn;
+      btn.textContent = 'Tap again';
+      btn.classList.add('armed');
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(function () { if (armedUndo) { armedUndo.textContent = 'Undo'; armedUndo.classList.remove('armed'); armedUndo = null; } }, 4000);
+      return;
+    }
+    armedUndo = null;
+    var k = btn.dataset.unpay.split('|');
+    unpay(k[0], k[1]);
+  }
+
+  // ---- Forms -------------------------------------------------------------
+  // Each payment type has its own sheet; they share open/save/delete logic.
+
+  var MSG = {
+    name: { empty: 'Add a name', too_long: 'Keep it under 40 characters' },
+    amount: { empty: 'Add the amount', not_a_number: 'Use numbers only, like 12,99', negative: 'The amount should be positive',
+              zero: 'The amount should be more than 0', too_large: 'That looks too large' },
+    period: { empty: 'Choose monthly or yearly' },
+    nextDate: { empty: 'Pick the date', invalid: 'Pick a real date', too_old: 'Pick a date within the last year',
+                too_far: 'Pick a date within a year' },
+    firstDate: { empty: 'Pick the date', invalid: 'Pick a real date', too_old: 'Pick a date within the last year',
+                 too_far: 'Pick a date within a year' },
+    count: { empty: 'How many payments are left?', range: 'Use a whole number, 1 or more', too_many: 'That looks too many' },
+    dueDate: { empty: 'Pick the due date', invalid: 'Pick a real date', too_old: 'Pick a date within the last year',
+               too_far: 'Pick a date within a year' },
+    endDate: { empty: 'Pick the date of the last payment', invalid: 'Pick a real date',
+               too_far: 'That looks too far away', before_first: 'This is before the next payment' }
+  };
+
+  var FORMS = {
+    subscription: {
+      sheet: 'sheet-subscription', form: 'sub-form', title: 'sheet-h', submit: 'f-submit', del: 'f-delete',
+      titles: ['New subscription', 'Edit subscription'], submits: ['Add subscription', 'Save changes'],
+      fields: { name: ['f-name', 'e-name'], amount: ['f-amount', 'e-amount'], period: [null, 'e-period'], nextDate: ['f-date', 'e-date'] },
+      fill: function (item, today) {
+        $('f-date').value = item ? (L.nextDue(item, today, state.paid) || today) : today;
+        $('f-auto').checked = item ? L.isAuto(item) : true;
+        if (!item) return;
+        $('f-name').value = item.name;
+        $('f-amount').value = item.amount.toFixed(2).replace('.', ',');
+        $('sub-form').querySelector('input[name="period"][value="' + item.period + '"]').checked = true;
+      },
+      read: function (today) {
+        var p = $('sub-form').querySelector('input[name="period"]:checked');
+        return L.validateSubscription({ name: $('f-name').value, amount: $('f-amount').value,
+          period: p ? p.value : '', nextDate: $('f-date').value, auto: $('f-auto').checked }, today);
+      }
+    },
+    loan: {
+      sheet: 'sheet-loan', form: 'loan-form', title: 'loan-h', submit: 'l-submit', del: 'l-delete',
+      titles: ['New loan or instalment', 'Edit loan or instalment'], submits: ['Add loan', 'Save changes'],
+      fields: { name: ['l-name', 'le-name'], amount: ['l-amount', 'le-amount'], firstDate: ['l-first', 'le-first'],
+                count: ['l-count', 'le-count'], endDate: ['l-end', 'le-end'] },
+      fill: function (item, today) {
+        $('l-first').value = today;
+        $('l-auto').checked = item ? L.isAuto(item) : false;
+        if (item) {
+          var next = L.nextDue(item, today, state.paid);
+          $('l-name').value = item.name;
+          $('l-amount').value = item.amount.toFixed(2).replace('.', ',');
+          $('l-first').value = next || today;
+          $('loan-form').querySelector('input[name="mode"][value="' + (item.mode || 'count') + '"]').checked = true;
+          $('l-count').value = Math.max(L.paymentsLeft(item, today, state.paid), 1);
+          $('l-end').value = item.lastDate;
+        }
+        loanModeChanged();
+      },
+      read: function (today) {
+        var m = $('loan-form').querySelector('input[name="mode"]:checked');
+        return L.validateLoan({ name: $('l-name').value, amount: $('l-amount').value, firstDate: $('l-first').value,
+          mode: m ? m.value : 'count', count: $('l-count').value, endDate: $('l-end').value, auto: $('l-auto').checked }, today);
+      }
+    }
+  };
+
+  FORMS.invoice = {
+    sheet: 'sheet-invoice', form: 'inv-form', title: 'inv-h', submit: 'i-submit', del: 'i-delete',
+    titles: ['New invoice', 'Edit invoice'], submits: ['Add invoice', 'Save changes'],
+    fields: { name: ['i-name', 'ie-name'], amount: ['i-amount', 'ie-amount'], dueDate: ['i-date', 'ie-date'] },
+    fill: function (item, today) {
+      $('i-date').value = item ? item.dueDate : L.addDays(today, 14);
+      if (!item) return;
+      $('i-name').value = item.name;
+      $('i-amount').value = item.amount.toFixed(2).replace('.', ',');
+    },
+    read: function (today) {
+      return L.validateInvoice({ name: $('i-name').value, amount: $('i-amount').value, dueDate: $('i-date').value }, today);
+    }
+  };
+
+  var open = null;          // { type, id } of the sheet that's open
+  var deleteArmed = false, deleteTimer = null;
+
+  function cfg() { return FORMS[open.type]; }
+
+  function clearErrors(c) {
+    Object.keys(c.fields).forEach(function (k) {
+      $(c.fields[k][1]).textContent = '';
+      if (c.fields[k][0]) $(c.fields[k][0]).removeAttribute('aria-invalid');
+    });
+  }
+
+  function disarmDelete() {
+    deleteArmed = false;
+    clearTimeout(deleteTimer);
+    Object.keys(FORMS).forEach(function (t) {
+      var d = $(FORMS[t].del);
+      d.textContent = 'Delete';
+      d.classList.remove('armed');
+    });
+  }
+
+  function openSheet(type, item) {
+    var c = FORMS[type];
+    open = { type: type, id: item ? item.id : null };
+    var today = L.todayISO();
+    $(c.form).reset();
+    clearErrors(c);
+    disarmDelete();
+    $(c.title).textContent = c.titles[item ? 1 : 0];
+    $(c.submit).textContent = c.submits[item ? 1 : 0];
+    $(c.del).hidden = !item;
+    c.fill(item, today);
+    var sheet = $(c.sheet);
+    if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+    setTimeout(function () { $(c.fields.name[0]).focus(); }, 50);
+  }
+
+  function closeSheet() {
+    if (!open) return;
+    var sheet = $(cfg().sheet);
+    if (sheet.close) sheet.close(); else sheet.removeAttribute('open');
+    open = null;
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    if (!open) return;
+    var c = cfg(), today = L.todayISO();
+    clearErrors(c);
+    var res = c.read(today);
+    if (!res.ok) {
+      var first = null;
+      Object.keys(res.errors).forEach(function (k) {
+        $(c.fields[k][1]).textContent = MSG[k][res.errors[k]];
+        var input = c.fields[k][0] && $(c.fields[k][0]);
+        if (input) { input.setAttribute('aria-invalid', 'true'); if (!first) first = input; }
+      });
+      if (first) first.focus();
+      return;
+    }
+    var item = res.value, editing = open.id;
+    var ok = commit(function () {
+      if (editing) {
+        var old = itemById(editing);
+        if (!old) return;
+        item.id = editing;
+        item.createdAt = old.createdAt;
+        item.updatedAt = new Date().toISOString();
+        state.items = state.items.map(function (it) { return it.id === editing ? item : it; });
+      } else {
+        item.id = newId();
+        item.createdAt = new Date().toISOString();
+        state.items.push(item);
+      }
+    });
+    if (!ok) return;
+    closeSheet();
+    happyUntil = Date.now() + 3500;
+    renderAll();
+    setTimeout(renderAll, 3600);
+    toast(item.name + (editing ? ' saved' : ' added'));
+  }
+
+  /** Delete needs two taps: the first arms the button, the second deletes. History stays. */
+  function onDelete() {
+    if (!open || !open.id) return;
+    var btn = $(cfg().del);
+    if (!deleteArmed) {
+      deleteArmed = true;
+      btn.textContent = 'Tap again to delete';
+      btn.classList.add('armed');
+      deleteTimer = setTimeout(disarmDelete, 4000);
+      return;
+    }
+    var id = open.id, item = itemById(id);
+    if (!item) { closeSheet(); return; }
+    if (!commit(function () { state.items = state.items.filter(function (it) { return it.id !== id; }); })) return;
+    closeSheet();
+    renderAll();
+    toast(item.name + ' deleted');
+  }
+
+  // Loan form: show the right "how long" field and a live preview of the schedule.
+  function loanModeChanged() {
+    var m = $('loan-form').querySelector('input[name="mode"]:checked');
+    var byDate = m && m.value === 'date';
+    $('l-count-wrap').hidden = byDate;
+    $('l-date-wrap').hidden = !byDate;
+    loanPreview();
+  }
+
+  function loanPreview() {
+    var today = L.todayISO();
+    var res = FORMS.loan.read(today);
+    var v = res.value;
+    if (!v) { $('l-preview').textContent = ''; return; }
+    v.id = '_preview';
+    var n = L.paymentsLeft(v, today, []);
+    var late = L.overdue([v], [], today).length;
+    $('l-preview').textContent = (n === 1
+      ? 'One payment on ' + longDate(v.firstDate) + '.'
+      : plural(n, 'payment', 'payments') + ', from ' + longDate(v.firstDate) + ' to ' + longDate(v.lastDate) +
+        '. ' + eur.format(L.leftToPay(v, today, [])) + ' in total.') +
+      (late ? ' ' + plural(late, 'payment is', 'payments are') + ' already overdue.' : '');
+  }
+
+  Object.keys(FORMS).forEach(function (t) {
+    var c = FORMS[t];
+    $(c.form).addEventListener('submit', onSubmit);
+    $(c.sheet).addEventListener('click', function (e) { if (e.target === e.currentTarget) closeSheet(); });
+    $(c.sheet).addEventListener('close', function () { open = null; });
+    // An error disappears as soon as the person edits that field.
+    $(c.form).addEventListener('input', function (e) {
+      Object.keys(c.fields).forEach(function (k) {
+        if (c.fields[k][0] === e.target.id) { $(c.fields[k][1]).textContent = ''; e.target.removeAttribute('aria-invalid'); }
+      });
+    });
+    $(c.form).addEventListener('change', function (e) {
+      if (e.target.type === 'radio') Object.keys(c.fields).forEach(function (k) { if (!c.fields[k][0]) $(c.fields[k][1]).textContent = ''; });
+    });
+  });
+  $('loan-form').addEventListener('change', function (e) { if (e.target.name === 'mode') loanModeChanged(); else loanPreview(); });
+  $('loan-form').addEventListener('input', loanPreview);
+
+  // ---- Toast (with optional Undo) and buttons --------------------------------
+
+  var toastTimer = null, toastUndo = null;
+  function toast(text, undo) {
+    $('toast-text').textContent = text;
+    toastUndo = undo || null;
+    $('toast-undo').hidden = !undo;
+    var t = $('toast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); toastUndo = null; }, undo ? 5000 : 2200);
+  }
+  $('toast-undo').addEventListener('click', function () {
+    var fn = toastUndo;
+    toastUndo = null;
+    $('toast').classList.remove('show');
+    if (fn) fn();
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.id === 'toast-undo') return;
+    if (b.id === 'pet') SummaPet.move(b, reduceMotion ? 'tilt' : 'hop');   // tap the pup: it hops
+    else if (b.dataset.pay) pay(b.dataset.pay, b.dataset.date);
+    else if (b.dataset.unpay) onUndoTap(b);
+    else if (b.dataset.add && FORMS[b.dataset.add]) openSheet(b.dataset.add, null);
+    else if (b.dataset.add) toast('The ' + b.querySelector('.tile-title').textContent.toLowerCase() + ' form is coming next');
+    else if (b.dataset.edit) { var it = itemById(b.dataset.edit); if (it) openSheet(it.type, it); }
+    else if (b.dataset.view) {
+      if (currentView() === b.dataset.view) window.scrollTo(0, 0);
+      else location.hash = b.dataset.view === 'home' ? '' : b.dataset.view;
+    }
+    else if (b.dataset.tab) toast('This tab is coming next');
+    else if (b.dataset.action === 'close') closeSheet();
+    else if (b.dataset.action === 'delete') onDelete();
+    else if (b.dataset.action === 'settings') toast('Settings are coming next');
+    else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
+  });
+
+  // Re-check after midnight or when the app comes back to the foreground.
+  // Coming back after a while counts as a new visit: the pup wakes up.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) clearedNow = false;
+    renderAll();
+  });
+  window.addEventListener('hashchange', showView);
+
+  document.querySelectorAll('.version').forEach(function (v) { v.textContent = 'v' + APP_VERSION; });
+  renderAll();
+  showView();
+
+  // Offline support. Skipped where service workers aren't allowed (e.g. the Claude preview).
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) { /* not allowed here */ }
+  }
+})();
