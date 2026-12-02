@@ -3,8 +3,8 @@
  * Network first, so a new version shows up as soon as you're online (Safari kept old files before);
  * the cache is only the fallback when offline. Change VERSION with every release.
  */
-var VERSION = 'summa-0.8.9';
-var FILES = ['./', 'index.html', 'style.css', 'logic.js', 'pet.js', 'app.js', 'logo.png',
+var VERSION = 'summa-0.9.0';
+var FILES = ['./', 'index.html', 'style.css', 'config.js', 'logic.js', 'pet.js', 'app.js', 'logo.png',
              'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2',
              'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -33,7 +33,8 @@ self.addEventListener('fetch', function (e) {
 });
 
 // Push notifications. The text is built here from the copy of the user's data (see mirrorForPush
-// in app.js): overdue first, then what's due today, otherwise "Test". The server sends no content.
+// in app.js): overdue first, then what's due today, otherwise "Test". The server sends no personal content;
+// only a message the admin writes for everyone comes as text.
 importScripts('logic.js');
 
 function textFromData() {
@@ -53,8 +54,17 @@ function countDue(d) {
   return L.overdue(items, paid, today).length + L.openPayments(manual, paid, today, today).length;
 }
 
+function readPayload(e) {
+  try { return e.data ? e.data.json() : {}; } catch (err) { return {}; }
+}
+
 self.addEventListener('push', function (e) {
-  e.waitUntil(textFromData().then(function (n) {
+  var p = readPayload(e);
+  // The admin's own text goes out as written; anything else is filled in from this phone's data.
+  var text = p.mode === 'text' && p.title
+    ? Promise.resolve({ kind: 'news', title: String(p.title), body: String(p.body || '') })
+    : textFromData();
+  e.waitUntil(text.then(function (n) {
     // Keep the icon badge in step too, where the worker is allowed to set it.
     caches.open('summa-data').then(function (c) { return c.match('state.json'); })
       .then(function (r) { return r ? r.json() : null; })

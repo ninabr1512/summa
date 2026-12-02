@@ -1,0 +1,30 @@
+@font-face { font-family: 'Manrope'; src: url('../app/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+:root { --accent: #3b2fb5; --accent-ink: #2f2596; --soft: #e7e4f8; --ink: #1d1b22; --head: #36314d; --muted: #625c6e; --red: #b52c38; --green: #2f7a5b; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 16px/1.5 Manrope, system-ui, sans-serif; color: var(--ink);
+  background: radial-gradient(600px 400px at 0 0, #dcd3ff, transparent 70%), radial-gradient(500px 400px at 100% 100%, #ffe0eb, transparent 70%), #efedf6; }
+main { max-width: 520px; margin: 0 auto; padding: 40px 20px 60px; }
+h1 { margin: 0 0 24px; font-size: 28px; color: var(--head); }
+h2 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
+.card { background: rgba(255, 255, 255, .72); border: 1px solid #fff; border-radius: 22px; padding: 22px; margin-bottom: 16px; box-shadow: 0 10px 28px rgba(40, 25, 106, .1); }
+.card p { margin: 0 0 12px; color: var(--muted); }
+label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--head); }
+input, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #dcd8ea; border-radius: 14px; font: inherit; background: #fff; color: var(--ink); }
+textarea { resize: vertical; }
+#keys textarea { font: 12px/1.4 ui-monospace, Menlo, monospace; }
+button { font: inherit; cursor: pointer; }
+.primary { display: block; width: 100%; min-height: 50px; margin-top: 18px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; }
+.primary:disabled { opacity: .5; cursor: default; }
+.ghost { min-height: 44px; padding: 0 18px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: var(--accent-ink); font-weight: 700; }
+.link { border: 0; background: none; color: var(--accent-ink); font-weight: 600; text-decoration: underline; padding: 4px 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.msg { min-height: 1.5em; font-size: 14px; }
+.msg.ok { color: var(--green); }
+.msg.err { color: var(--red); }
+fieldset { border: 0; padding: 0; margin: 12px 0 0; }
+legend { font-size: 14px; font-weight: 600; color: var(--head); margin-bottom: 6px; }
+.choice { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 0; padding: 12px 14px; border: 1.5px solid #dcd8ea; border-radius: 16px; background: #fff; font-weight: 400; color: var(--muted); }
+.choice input { width: auto; margin-top: 4px; accent-color: var(--accent); }
+.choice b { color: var(--ink); }
+summary { cursor: pointer; font-weight: 700; color: var(--head); }
+details[open] summary { margin-bottom: 12px; }

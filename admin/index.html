@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Summa admin</title>
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<main>
+  <h1>Summa admin</h1>
+
+  <section id="setup" class="card" hidden>
+    <h2>Server isn't set up yet</h2>
+    <p>Add the Supabase address and key to <b>app/config.js</b>, as the setup guide says.</p>
+  </section>
+
+  <section id="login" class="card" hidden>
+    <h2>Sign in</h2>
+    <p>We'll email you a link. Only the admin address can send notifications.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <button id="send-link" class="primary" type="button">Email me a sign-in link</button>
+    <p id="login-msg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section id="panel" class="card" hidden>
+    <div class="row">
+      <h2>Send a notification</h2>
+      <button id="logout" class="link" type="button">Sign out</button>
+    </div>
+    <p id="count" class="msg">Counting phones…</p>
+
+    <fieldset>
+      <legend>What to send</legend>
+      <label class="choice"><input type="radio" name="mode" value="check" checked>
+        <span><b>Check your payments</b><br>Each phone shows its own overdue or due-today payments, or Test if there are none</span></label>
+      <label class="choice"><input type="radio" name="mode" value="text">
+        <span><b>My own text</b><br>Everyone gets the same message</span></label>
+    </fieldset>
+
+    <div id="text-fields" hidden>
+      <label for="title">Title</label>
+      <input id="title" maxlength="80" placeholder="🐶 New in Summa">
+      <label for="body">Text</label>
+      <textarea id="body" rows="3" maxlength="200" placeholder="Short and friendly"></textarea>
+    </div>
+
+    <button id="send" class="primary" type="button">Send to all phones</button>
+    <p id="send-msg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <details class="card">
+    <summary>Make a key pair for notifications</summary>
+    <p>Needed once, during setup. Made right here in your browser and not sent anywhere.</p>
+    <button id="gen" class="ghost" type="button">Make keys</button>
+    <div id="keys" hidden>
+      <label for="pub">Public key → secret VAPID_PUBLIC_KEY</label>
+      <textarea id="pub" rows="2" readonly></textarea>
+      <label for="priv">Private key → secret VAPID_PRIVATE_KEY. Don't share it</label>
+      <textarea id="priv" rows="2" readonly></textarea>
+    </div>
+  </details>
+</main>
+<script src="../app/config.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

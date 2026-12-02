@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.9';
+  var APP_VERSION = '0.9.0';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -270,8 +270,8 @@
     if (due && canAsk && !tips.badge) {
       var bt = el('div', 'tip');
       bt.setAttribute('role', 'note');
-      bt.appendChild(el('h3', '', 'Want a red dot on the app icon?'));
-      bt.appendChild(el('p', '', "It shows how many payments are due or late. Your phone will ask to allow notifications, that's what turns the dot on."));
+      bt.appendChild(el('h3', '', 'Want reminders?'));
+      bt.appendChild(el('p', '', "I'll nudge you when something is due and show the count on the app icon. Your phone will ask to allow notifications."));
       var acts = el('div', 'tip-actions');
       var no = el('button', 'tip-btn quiet', 'Not now'); no.type = 'button'; no.dataset.action = 'badge-no';
       var yes = el('button', 'tip-btn', 'Turn on'); yes.type = 'button'; yes.dataset.action = 'badge-yes';
@@ -719,20 +719,25 @@
   $('loan-form').addEventListener('change', function (e) { if (e.target.name === 'mode') loanModeChanged(); else loanPreview(); });
   $('loan-form').addEventListener('input', loanPreview);
 
-  // ---- Push test (temporary) -----------------------------------------------
-  // The public half of the key pair; the private half lives only in a GitHub secret.
-  var VAPID_PUBLIC = 'BC8SMeYPBSvpXFnEPmy6WKHEQ--7gcH4cEM8-qCrpGit5YgiaTLxeEFPBLgHGckeFrI2gW-HMQOJwDMkNVg4Plc';
+  // ---- Notifications: permission, server registration, test ---------------------
+  // The server only stores this phone's push address. Texts are built on the phone (see sw.js).
+  var SERVER = window.SUMMA_SERVER || {};
+  var serverOn = !!(SERVER.url && SERVER.key);
+  var registered = false;
 
-  function pushStatus(t) { $('push-status').textContent = t; }
+  function pushStatus(t) { var p = $('push-status'); if (p) p.textContent = t; }
   function renderPushDiag() {
     var box = $('push-diag'); if (!box) return;
     var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var perm = 'Notification' in window ? Notification.permission : 'not available here';
+    $('push-on').hidden = perm === 'granted' && registered;
     var rows = [
       ['App version', 'v' + APP_VERSION],
       ['Opened from home screen', standalone ? 'yes' : 'no'],
-      ['Notifications', 'Notification' in window ? Notification.permission : 'not available here'],
+      ['Notifications', perm],
       ['Icon badge', navigator.setAppBadge ? 'supported, now ' + (lastBadge || 0) : 'not available here'],
-      ['Background worker', 'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'running' : 'not running']
+      ['Background worker', 'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'running' : 'not running'],
+      ['Reminder server', !serverOn ? 'not set up' : registered ? 'this phone is registered' : 'not registered']
     ];
     box.textContent = '';
     rows.forEach(function (r) { var li = el('li', '', r[0] + ': '); li.appendChild(el('b', '', r[1])); box.appendChild(li); });
@@ -747,16 +752,11 @@
   }
   function explain(err) {
     var m = err && err.message;
-    pushStatus(m === 'no-notifications' ? 'This browser has no notifications here. Open Summa from the home screen icon.'
-      : m === 'denied' ? 'Notifications are not allowed. Turn them on in Settings, Notifications, Summa.'
+    pushStatus(m === 'no-notifications' ? 'Notifications work only when Summa is opened from its home screen icon.'
+      : m === 'denied' ? 'Notifications are not allowed. Turn them on in iPhone Settings, Notifications, Summa.'
       : m === 'no-sw' ? 'This browser cannot run the background part of the app.'
+      : m === 'server' ? 'Could not reach the reminder server. Try again later.'
       : 'Something went wrong: ' + (m || 'unknown error'));
-  }
-  function pushLocal() {
-    askPermission().then(swReady).then(function (reg) {
-      var n = L.notificationText(state.items, state.paid, L.todayISO());
-      return reg.showNotification(n.title, { body: n.body, icon: 'icon-192.png', tag: 'summa-local' });
-    }).then(function () { pushStatus('Sent. If nothing showed up, lock the phone and try again.'); renderPushDiag(); }, explain);
   }
   function b64ToBytes(s) {
     var pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
@@ -764,20 +764,41 @@
     for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
     return out;
   }
-  function pushSubscribe() {
-    askPermission().then(swReady).then(function (reg) {
+  function serverCall(method, body) {
+    return fetch(SERVER.url + '/functions/v1/subscribe', {
+      method: method, headers: { apikey: SERVER.key, 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { if (!r.ok) throw new Error('server'); return r.json(); });
+  }
+  /** Subscribe this phone (permission must already be granted) and tell the server. Quiet on failure. */
+  function registerPush() {
+    if (!serverOn) return Promise.resolve(false);
+    return swReady().then(function (reg) {
       if (!reg.pushManager) throw new Error('no-notifications');
       return reg.pushManager.getSubscription().then(function (sub) {
-        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) });
+        if (sub) return sub;
+        return serverCall('GET').then(function (k) {
+          if (!k.publicKey) throw new Error('server');
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.publicKey) });
+        });
       });
-    }).then(function (sub) {
-      $('push-sub').value = JSON.stringify(sub);
-      $('push-sub-box').hidden = false;
-      pushStatus('Done. Copy this and add it to GitHub as described.');
-      renderPushDiag();
-      renderAll();
-    }, explain);
+    }).then(function (sub) { return serverCall('POST', { subscription: sub.toJSON() }); })
+      .then(function () { registered = true; renderPushDiag(); return true; });
   }
+  function turnOn() {
+    askPermission().then(registerPush).then(function (ok) {
+      pushStatus(ok ? 'Reminders are on.' : 'Notifications are on. Reminders from the server are not set up yet.');
+      renderAll(); renderPushDiag();
+    }, function (e) { explain(e); renderPushDiag(); });
+  }
+  function pushLocal() {
+    askPermission().then(swReady).then(function (reg) {
+      var n = L.notificationText(state.items, state.paid, L.todayISO());
+      return reg.showNotification(n.title, { body: n.body, icon: 'icon-192.png', tag: 'summa-local' });
+    }).then(function () { pushStatus('Sent. If you see only "Notification", check Show Previews in iPhone notification settings.'); renderPushDiag(); }, explain);
+  }
+  // Already allowed: refresh the registration quietly on every start.
+  if ('Notification' in window && Notification.permission === 'granted') setTimeout(function () { registerPush().catch(function () {}); }, 1500);
 
   // ---- Toast (with optional Undo) and buttons --------------------------------
 
@@ -828,22 +849,14 @@
     else if (b.dataset.action === 'badge-no') { setTip('badge', true); renderAll(); }
     else if (b.dataset.action === 'badge-yes') {
       setTip('badge', true);
-      try {
-        Notification.requestPermission().then(function (r) {
-          renderAll();
-          toast(r === 'granted' ? 'The dot is on' : 'Notifications are off, so no dot');
-        });
-      } catch (err) { renderAll(); }
+      askPermission().then(function () { toast('Reminders are on'); return registerPush(); })
+        .catch(function (e) { if (e && e.message === 'denied') toast('Notifications are off, so no reminders'); })
+        .then(function () { renderAll(); });
     }
     else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
-    else if (b.dataset.action === 'push-subscribe') pushSubscribe();
-    else if (b.dataset.action === 'push-copy') {
-      var box = $('push-sub');
-      (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).then(function () { toast('Copied'); },
-        function () { box.select(); toast('Select the text and copy it'); });
-    }
+    else if (b.dataset.action === 'push-on') turnOn();
     else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
   });
 
