@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Summa">
 <script src="boot.js?v=1"></script>
-<link rel="stylesheet" href="landing.css?v=4">
+<link rel="stylesheet" href="landing.css?v=5">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -77,9 +77,13 @@
       <h2 id="install-h">Put Summa on your home screen</h2>
       <p class="sub">It's a web app: no App Store, nothing to download. It opens full screen and works offline.</p>
       <div id="way-desktop" class="desk">
-        <p>On a computer? Summa is made for your phone. Open this address there:</p>
-        <p class="addr" id="addr">this page's address</p>
-        <p class="small-print">Or <a href="app/">try it here in the browser</a>. Data you add on this computer stays on this computer.</p>
+        <img class="qr" src="img/qr.svg" width="116" height="116" alt="QR code that opens Summa on your phone">
+        <div>
+          <h3>On a computer?</h3>
+          <p>Summa is made for your phone. Point your phone's camera at the code, or open <b id="addr">this page's address</b></p>
+          <a class="try" href="app/">Try it in the browser</a>
+          <p class="small-print">Data you add here stays on this computer</p>
+        </div>
       </div>
     </div>
 

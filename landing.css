@@ -103,8 +103,15 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .install h2 { margin: 0; font-size: clamp(26px, 4.5vw, 34px); line-height: 1.1; letter-spacing: -.02em; color: var(--head); text-wrap: balance; }
 .install .sub { margin: 10px 0 0; color: var(--muted); max-width: 30em; }
 .desk { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--edge); }
+.desk { display: flex; gap: 22px; align-items: flex-start; }
+.desk h3 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
 .desk p { margin: 0; }
-.ways { display: grid; margin-top: 26px; }
+.qr { flex: none; width: 116px; height: 116px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
+#addr { color: var(--ink); overflow-wrap: anywhere; }
+.try { display: inline-flex; align-items: center; min-height: 42px; margin-top: 14px; padding: 0 18px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: #2f2596; font-weight: 700; font-size: 15px; text-decoration: none; }
+.try:hover { border-color: #b9b0e6; }
+.desk .small-print { margin-top: 8px; }
+.ways { display: grid; align-content: start; margin-top: 26px; }
 .way { padding: 22px 0; }
 .way:first-child { padding-top: 0; }
 .way + .way { border-top: 1px solid var(--edge); }
@@ -116,7 +123,6 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .way li:last-child { margin-bottom: 0; }
 .key { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); vertical-align: -8px; }
 .key svg { width: 17px; height: 17px; }
-.addr { margin: 10px 0 !important; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .small-print { font-size: 14px; color: var(--muted); }
 @media (min-width: 860px) {
   .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; padding: 44px; }
