@@ -26,8 +26,12 @@
 
   // In-app browsers can't add to the home screen.
   var inApp = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook'
-    : /Barcelona|Threads/.test(ua) ? 'Threads' : /Telegram/.test(ua) ? 'Telegram' : null;
+    : /Barcelona|Threads/.test(ua) ? 'Threads'
+    // Telegram on iPhone doesn't say so in its user agent, but leaves this object on the page.
+    : (/Telegram/.test(ua) || typeof window.TelegramWebviewProxy !== 'undefined' || typeof window.TelegramWebview !== 'undefined') ? 'Telegram'
+    : null;
   if (inApp) {
+    $('inapp-name').textContent = inApp + "'s";
     $('inapp-browser').textContent = isIOS ? 'Safari' : 'Chrome';
     $('inapp').hidden = false;
   }
