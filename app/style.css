@@ -370,3 +370,43 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .settings-btn:active::before { background: rgba(255, 255, 255, .6); }
 .settings-btn:focus-visible { outline: none; }
 .settings-btn:focus-visible::before { box-shadow: 0 0 0 3px rgba(59, 47, 181, .45); }
+
+/* Tips: same voice as the pup's bubble (white, lavender edge, flat offset shadow) */
+.tip { position: relative; margin-top: 16px; padding: 14px 16px; background: #fff; border: 2px solid #c9c2ea; border-radius: 20px; box-shadow: 4px 4px 0 #dcd7f3; }
+.tip::before, .tip::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; }
+.tip::before { right: 30px; top: -14px; border-width: 0 11px 14px; border-color: transparent transparent #c9c2ea; }
+.tip::after { right: 33px; top: -9px; border-width: 0 8px 10px; border-color: transparent transparent #fff; }
+.tip h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--head); }
+.tip p { margin: 0; font-size: 14px; line-height: 1.45; }
+.tip-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.tip-btn { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* Permanent note under the Paid automatically switch */
+.note { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 12px 14px; border-radius: 16px; background: rgba(231, 228, 248, .75); font-size: 14px; line-height: 1.45; }
+.note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+
+/* Two-line toast */
+.toast-body { display: flex; flex-direction: column; }
+#toast-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
+.toast.two { border-radius: 20px; }
+
+/* Guide card on home and the guide screen */
+.ghost { display: block; width: 100%; min-height: 46px; margin-top: 14px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.guide-card { border-radius: 22px; padding: 18px; margin-top: 34px; }
+.guide-top { display: flex; gap: 14px; align-items: center; }
+.guide-top .tile-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; }
+.guide-top h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; color: var(--head); }
+.guide-top p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.back { display: inline-flex; align-items: center; gap: 4px; margin: 10px 0 0; padding: 8px 4px; min-height: 44px; border: 0; background: none; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.guide-h { margin: 12px 2px 0; }
+.guide-lead { margin: 10px 2px 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
+.guide-sec { border-radius: 22px; padding: 16px; margin-top: 14px; }
+.guide-lead + .guide-sec { margin-top: 34px; }
+.guide-sec h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 17px; font-weight: 700; color: var(--head); }
+.guide-sec ul { list-style: none; margin: 0; padding: 0; }
+.guide-sec li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; }
+.guide-sec li + li { border-top: 1px solid rgba(40, 30, 100, .08); }
+.guide-sec b { font-size: 15px; font-weight: 600; }
+.guide-sec li span { font-size: 14px; color: var(--muted); line-height: 1.4; }
+#guide .ghost { margin-top: 34px; }

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.7.9';
+  var APP_VERSION = '0.8.0';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -173,6 +173,22 @@
 
   // ---- Home --------------------------------------------------------------
 
+  // ---- Tips shown once, and the app icon badge -----------------------------
+
+  var wakeUntil = 0, wakeTimer = null;
+  var TIPS_KEY = 'summa.tips';
+  var tips = (function () { try { return JSON.parse(localStorage.getItem(TIPS_KEY)) || {}; } catch (e) { return {}; } })();
+  function setTip(k, v) {
+    if (v) tips[k] = true; else delete tips[k];
+    try { localStorage.setItem(TIPS_KEY, JSON.stringify(tips)); } catch (e) { /* storage full or blocked */ }
+  }
+  function updateBadge(n) {
+    try {
+      if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {});
+      else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    } catch (e) { /* not supported */ }
+  }
+
   function setMoney(prefix, sum) {
     var parts = eur.format(sum).split('.');
     $(prefix + '-int').textContent = parts[0];
@@ -215,17 +231,37 @@
     up.forEach(function (o) { (byGroup[o.group] = byGroup[o.group] || []).push(o); });
     ['today', 'tomorrow', 'week', 'later'].forEach(function (g) { if (byGroup[g]) group(GROUP_TITLES[g], '', byGroup[g]); });
 
+    // One-time tip next to the first Pay button the user sees.
+    var firstPay = list.querySelector('[data-pay]');
+    if (firstPay && !tips.pay) {
+      var tip = el('div', 'tip');
+      tip.setAttribute('role', 'note');
+      tip.appendChild(el('h3', '', 'Pay only marks it as paid'));
+      tip.appendChild(el('p', '', "It doesn't send money. Pay in your bank app first, then tap Pay so I know it's done."));
+      var act = el('div', 'tip-actions');
+      var ok = el('button', 'tip-btn', 'Got it');
+      ok.type = 'button'; ok.dataset.action = 'tip-pay';
+      act.appendChild(ok); tip.appendChild(act);
+      var card = firstPay.closest('ul');
+      card.parentNode.insertBefore(tip, card.nextSibling);
+    }
+
+    // App icon badge: overdue plus due today. Shows only where the system allows it.
+    updateBadge(late.length + (byGroup.today ? byGroup.today.length : 0));
+
     $('add-h').textContent = items.length ? 'Add a payment' : 'Add your first payment';
 
     // The pup and what it says.
     clearedNow = clearedNow && L.allClear(items, today, paid);
     var mood = L.petState(items, today, Date.now() < happyUntil, paid, clearedNow);
+    var awake = mood === 'sleeping' && Date.now() < wakeUntil;   // woken by a tap, dozes off again soon
+    if (awake) mood = 'idle';
     lastMood = mood;
     SummaPet.render($('pet'), mood);
     var next = up[0], first = late[0];
     var later = next ? null : L.upcoming(items, today, 400, paid)[0];
     var say = {
-      hello: ["Hi! I'll keep an eye on what's due.", 'Add your first payment to start.'],
+      hello: ["Hi! I'll remind you what's due.", 'I never pay for you, that stays between you and your bank.'],
       worried: first ? [first.item.name + ' was due ' + shortDate(first.date) + '.',
                         late.length > 1 ? late.length + ' payments are waiting. Tap Pay when done.'
                                         : "Tap Pay when it's done."] : ['', ''],
@@ -234,6 +270,7 @@
       idle: next ? ['Next up: ' + next.item.name + ', ' + when(next) + '.', eur.format(next.amount)]
         : later ? ['All quiet this month.', 'Next: ' + later.item.name + ' on ' + shortDate(later.date) + '.'] : ['All quiet.', 'Nothing else to pay.']
     }[mood];
+    if (awake) say = ['Yawn! I was napping.', 'Still nothing to pay. Back to sleep soon.'];
     $('bubble-main').textContent = say[0];
     $('bubble-sub').textContent = say[1];
     $('pet').setAttribute('aria-label', 'Your Summa pup, ' + (mood === 'hello' ? 'saying hi' : mood) + '. Tap to make it hop');
@@ -355,7 +392,7 @@
 
   // ---- Views (home and tabs) ---------------------------------------------
 
-  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid'];
+  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid', 'guide'];
 
   function currentView() {
     var v = location.hash.replace('#', '');
@@ -392,10 +429,11 @@
     if (!commit(function () { state.paid.push(rec); })) return;
     clearedNow = L.allClear(state.items, L.todayISO(), state.paid);
     happyUntil = Date.now() + 3500;
+    if (!tips.pay) setTip('pay', true);
     renderAll();
     setTimeout(renderAll, 3600);
-    toast(item.name + (item.type === 'invoice' ? ' paid' : ': ' + monthShort(date) + (early ? ' paid in advance' : ' paid')),
-          function () { unpay(itemId, date, true); });
+    toast(item.name + (item.type === 'invoice' ? ' marked as paid' : ': ' + monthShort(date) + (early ? ' marked as paid in advance' : ' marked as paid')),
+          function () { unpay(itemId, date, true); }, 'No money was moved');
   }
 
   function unpay(itemId, date, quiet) {
@@ -650,8 +688,11 @@
   // ---- Toast (with optional Undo) and buttons --------------------------------
 
   var toastTimer = null, toastUndo = null;
-  function toast(text, undo) {
+  function toast(text, undo, sub) {
     $('toast-text').textContent = text;
+    $('toast-sub').textContent = sub || '';
+    $('toast-sub').hidden = !sub;
+    $('toast').classList.toggle('two', !!sub);
     toastUndo = undo || null;
     $('toast-undo').hidden = !undo;
     var t = $('toast');
@@ -669,7 +710,14 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || b.id === 'toast-undo') return;
-    if (b.id === 'pet') SummaPet.move(b, reduceMotion ? 'tilt' : 'hop');   // tap the pup: it hops
+    if (b.id === 'pet' && lastMood === 'sleeping') {   // tap the sleeping pup: it wakes up for a while
+      wakeUntil = Date.now() + 8000;
+      renderAll();
+      if (!reduceMotion) SummaPet.move(b, 'hop');
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(renderAll, 8100);
+    }
+    else if (b.id === 'pet') SummaPet.move(b, reduceMotion ? 'tilt' : 'hop');   // tap the pup: it hops
     else if (b.dataset.pay) pay(b.dataset.pay, b.dataset.date);
     else if (b.dataset.unpay) onUndoTap(b);
     else if (b.dataset.add && FORMS[b.dataset.add]) openSheet(b.dataset.add, null);
@@ -682,6 +730,8 @@
     else if (b.dataset.tab) toast('This tab is coming next');
     else if (b.dataset.action === 'close') closeSheet();
     else if (b.dataset.action === 'delete') onDelete();
+    else if (b.dataset.action === 'tip-pay') { setTip('pay', true); renderAll(); }
+    else if (b.dataset.action === 'tips-again') { setTip('pay', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'settings') toast('Settings are coming next');
     else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
   });
