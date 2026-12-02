@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.1';
+  var APP_VERSION = '0.8.2';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -306,6 +306,7 @@
       .map(function (it) { return { item: it, next: L.nextDue(it, today, state.paid) }; }));
 
     $('subs-empty').hidden = subs.length > 0;
+    $('subs').querySelector('.add-small').hidden = !(subs.length > 0);   // the empty card has its own Add button
     $('subs-summary').hidden = $('subs-list').hidden = subs.length === 0;
     $('subs-month').textContent = eur.format(L.monthlyCost(subs.map(function (s) { return s.item; })));
     var yearly = subs.filter(function (s) { return s.item.period === 'year'; }).length;
@@ -328,6 +329,7 @@
       .sort(function (a, b) { return a.lastDate < b.lastDate ? 1 : -1; });
 
     $('loans-empty').hidden = loans.length > 0;
+    $('loans').querySelector('.add-small').hidden = !(loans.length > 0);   // the empty card has its own Add button
     $('loans-summary').hidden = $('loans-list').hidden = active.length === 0;
     $('loans-done').hidden = $('loans-done-h').hidden = done.length === 0;
 
@@ -356,6 +358,7 @@
     var total = open.reduce(function (s, x) { return s + x.item.amount; }, 0);
 
     $('inv-empty').hidden = open.length > 0;
+    $('invoices').querySelector('.add-small').hidden = !(open.length > 0);   // the empty card has its own Add button
     $('inv-summary').hidden = $('inv-list').hidden = open.length === 0;
     $('inv-total').textContent = eur.format(Math.round(total * 100) / 100);
     $('inv-meta').textContent = plural(open.length, 'invoice', 'invoices') + (late ? ', ' + late + ' overdue' : '');
