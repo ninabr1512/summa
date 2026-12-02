@@ -3,8 +3,8 @@
  * Network first, so a new version shows up as soon as you're online (Safari kept old files before);
  * the cache is only the fallback when offline. Change VERSION with every release.
  */
-var VERSION = 'summa-0.9.11';
-var FILES = ['./', 'index.html', 'style.css', 'config.js', 'logic.js', 'statement.js', 'pet.js', 'app.js', 'logo.png',
+var VERSION = 'summa-0.9.12';
+var FILES = ['./', 'index.html', 'style.css', 'config.js', 'logic.js', 'statement.js', 'pet.js', 'app.js', 'logo.png', 'coins.png',
              'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2',
              'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

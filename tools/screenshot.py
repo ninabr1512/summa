@@ -27,7 +27,8 @@ async def main():
         await pg.click('[data-pay="g"]')
         await pg.wait_for_timeout(700)
         await pg.evaluate("document.getElementById('toast').classList.remove('show')")   # keep the list readable
-        await pg.wait_for_timeout(300)
+        await pg.evaluate("window.scrollTo(0, 0)")
+        await pg.wait_for_timeout(400)
         await pg.screenshot(path='img/app-screen.jpg', type='jpeg', quality=88)
         await b.close()
 
