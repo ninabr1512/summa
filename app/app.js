@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.4';
+  var APP_VERSION = '0.8.5';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -411,7 +411,7 @@
 
   // ---- Views (home and tabs) ---------------------------------------------
 
-  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid', 'guide'];
+  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid', 'guide', 'settings'];
 
   function currentView() {
     var v = location.hash.replace('#', '');
@@ -704,6 +704,51 @@
   $('loan-form').addEventListener('change', function (e) { if (e.target.name === 'mode') loanModeChanged(); else loanPreview(); });
   $('loan-form').addEventListener('input', loanPreview);
 
+  // ---- Push test (temporary) -----------------------------------------------
+  // The public half of the key pair; the private half lives only in a GitHub secret.
+  var VAPID_PUBLIC = 'BC8SMeYPBSvpXFnEPmy6WKHEQ--7gcH4cEM8-qCrpGit5YgiaTLxeEFPBLgHGckeFrI2gW-HMQOJwDMkNVg4Plc';
+
+  function pushStatus(t) { $('push-status').textContent = t; }
+  function swReady() {
+    if (!('serviceWorker' in navigator)) return Promise.reject(new Error('no-sw'));
+    return navigator.serviceWorker.ready;
+  }
+  function askPermission() {
+    if (!('Notification' in window)) return Promise.reject(new Error('no-notifications'));
+    return Notification.requestPermission().then(function (r) { if (r !== 'granted') throw new Error('denied'); });
+  }
+  function explain(err) {
+    var m = err && err.message;
+    pushStatus(m === 'no-notifications' ? 'This browser has no notifications here. Open Summa from the home screen icon.'
+      : m === 'denied' ? 'Notifications are not allowed. Turn them on in Settings, Notifications, Summa.'
+      : m === 'no-sw' ? 'This browser cannot run the background part of the app.'
+      : 'Something went wrong: ' + (m || 'unknown error'));
+  }
+  function pushLocal() {
+    askPermission().then(swReady).then(function (reg) {
+      return reg.showNotification('Gym is due today', { body: '€45.00. Pay it in your bank, then tap Pay in Summa', icon: 'icon-192.png', tag: 'summa-local' });
+    }).then(function () { pushStatus('Sent. If nothing showed up, lock the phone and try again.'); }, explain);
+  }
+  function b64ToBytes(s) {
+    var pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function pushSubscribe() {
+    askPermission().then(swReady).then(function (reg) {
+      if (!reg.pushManager) throw new Error('no-notifications');
+      return reg.pushManager.getSubscription().then(function (sub) {
+        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) });
+      });
+    }).then(function (sub) {
+      $('push-sub').value = JSON.stringify(sub);
+      $('push-sub-box').hidden = false;
+      pushStatus('Done. Copy this and add it to GitHub as described.');
+      renderAll();
+    }, explain);
+  }
+
   // ---- Toast (with optional Undo) and buttons --------------------------------
 
   var toastTimer = null, toastUndo = null;
@@ -761,7 +806,14 @@
       } catch (err) { renderAll(); }
     }
     else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); location.hash = ''; toast('Tips will show again'); }
-    else if (b.dataset.action === 'settings') toast('Settings are coming next');
+    else if (b.dataset.action === 'settings') location.hash = 'settings';
+    else if (b.dataset.action === 'push-local') pushLocal();
+    else if (b.dataset.action === 'push-subscribe') pushSubscribe();
+    else if (b.dataset.action === 'push-copy') {
+      var box = $('push-sub');
+      (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).then(function () { toast('Copied'); },
+        function () { box.select(); toast('Select the text and copy it'); });
+    }
     else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
   });
 
