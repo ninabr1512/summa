@@ -457,10 +457,11 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-diag { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .push-diag b { color: var(--ink); font-weight: 600; }
 
-/* Add: a dark blue pill in the header; once the header scrolls away, a round copy joins the tab bar */
-.top .wordmark { margin-right: auto; }
+/* Add: a dark blue pill next to Coming up; once it scrolls away, a round copy joins the tab bar */
+.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 34px 2px 10px; }
+.section-row .section-h { margin: 0; }
 .head-add {
-  display: inline-flex; align-items: center; gap: 6px; height: 38px; margin-right: 6px; padding: 0 16px 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px 0 12px;
   border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
   box-shadow: 0 6px 16px rgba(59, 47, 181, .3);
 }

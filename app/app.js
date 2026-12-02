@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.7';
+  var APP_VERSION = '0.9.8';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -445,6 +445,7 @@
   }
 
   function renderAll() {
+    if (typeof updateFab === 'function') setTimeout(updateFab, 0);
     var today = L.todayISO();
     // Automatic payments that came due move to Paid by themselves.
     var settled = L.settleAuto(state.items, state.paid, today);
@@ -965,15 +966,18 @@
     if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) clearedNow = false;
     renderAll();
   });
-  window.addEventListener('hashchange', function () { showView(); if (currentView() === 'settings') renderPushDiag(); });
+  window.addEventListener('hashchange', function () { showView(); updateFab(); if (currentView() === 'settings') renderPushDiag(); });
 
   document.querySelectorAll('.version').forEach(function (v) { v.textContent = 'v' + APP_VERSION; });
-  // The round add button joins the tab bar only when the header's Add has scrolled out of sight.
-  (function () {
-    var head = $('head-add'), fab = $('fab');
-    if (!('IntersectionObserver' in window)) { fab.hidden = false; return; }
-    new IntersectionObserver(function (es) { fab.hidden = es[0].isIntersecting; }, { threshold: 0 }).observe(head);
-  })();
+  // The round add button joins the tab bar when the Add next to Coming up isn't on screen:
+  // scrolled away, or on a tab without it. An empty home has its own add tiles, so no button there.
+  var addInView = false;
+  function updateFab() {
+    $('fab').hidden = addInView || (currentView() === 'home' && !state.items.length);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { addInView = es[0].isIntersecting; updateFab(); }, { threshold: 0 }).observe($('head-add'));
+  }
 
   mirrorForPush();
   renderAll();
