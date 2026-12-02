@@ -336,3 +336,20 @@ body {
 /* The pup is a button: tap to make it hop */
 button.pet { display: block; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-offset: 4px; border-radius: 12px; }
+
+/* Settings: a light glass circle, smaller than its 44px tap area so it doesn't crowd the screen corner */
+.settings-btn {
+  position: relative; width: 44px; height: 44px; margin-right: -4px; padding: 0; border: 0; background: none;
+  display: grid; place-items: center; cursor: pointer; color: var(--head);
+}
+.settings-btn::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  background: rgba(255, 255, 255, .38);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 2px 8px rgba(40, 30, 100, .06);
+}
+.settings-btn svg { position: relative; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.settings-btn:active::before { background: rgba(255, 255, 255, .6); }
+.settings-btn:focus-visible { outline: none; }
+.settings-btn:focus-visible::before { box-shadow: 0 0 0 3px rgba(59, 47, 181, .45); }
