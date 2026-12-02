@@ -462,11 +462,11 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .section-row .section-h { margin: 0; }
 .head-add {
   display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px 0 12px;
-  border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(59, 47, 181, .3);
+  border: 0; border-radius: 999px; background: #dcd6f7; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  /* Soft, not solid: solid violet means Pay, an outline means Pay ahead */
 }
 .head-add svg { width: 16px; height: 16px; fill: currentColor; }
-.head-add:active { transform: scale(.97); }
+.head-add:active { transform: scale(.97); background: #d0c9f3; }
 .fab {
   flex: none; width: 58px; height: 58px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
   display: grid; place-items: center; background: var(--accent); color: #fff;
