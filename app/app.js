@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.7.5';
+  var APP_VERSION = '0.7.6';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -117,7 +117,7 @@
     var late = date && date < today;
     var ahead = paidAhead(item, date, today);
     if (ahead) {
-      return 'Paid for ' + monthShort(ahead.dueDate) + ' · next ' + shortDate(date);
+      return 'Paid for ' + monthShort(ahead.dueDate) + ', next ' + shortDate(date);
     }
     var dateText = late ? 'overdue since ' + shortDate(date) : (withNext ? 'next ' : '') + (date ? shortDate(date) : '');
     if (item.type === 'invoice') {
@@ -127,9 +127,9 @@
     if (item.type === 'loan') {
       var left = L.paymentsLeft(item, today, state.paid);
       if (!date) return 'Paid off';
-      return (left === 1 ? 'Last payment' : plural(left, 'payment', 'payments') + ' left') + ' · ' + dateText;
+      return (left === 1 ? 'Last payment' : plural(left, 'payment', 'payments') + ' left') + ', ' + dateText;
     }
-    return (item.period === 'year' ? 'Yearly' : 'Monthly') + ' · ' + dateText;
+    return (item.period === 'year' ? 'Yearly' : 'Monthly') + ', ' + dateText;
   }
 
   // ---- Rows --------------------------------------------------------------
@@ -325,8 +325,8 @@
     icon.classList.add('small', 'done-icon');
     var text = el('span', 'pay-text');
     text.appendChild(el('span', 'pay-name', r.name));
-    var meta = r.auto ? 'Paid automatically · ' + shortDate(r.dueDate)
-      : 'Paid ' + shortDate(r.paidAt) + (r.dueDate !== r.paidAt ? ' · was due ' + shortDate(r.dueDate) : '');
+    var meta = r.auto ? 'Paid automatically, ' + shortDate(r.dueDate)
+      : 'Paid ' + shortDate(r.paidAt) + (r.dueDate !== r.paidAt ? ', was due ' + shortDate(r.dueDate) : '');
     text.appendChild(el('span', 'pay-meta', meta));
     main.appendChild(icon); main.appendChild(text);
     main.appendChild(el('span', 'pay-amt', eur.format(r.amount)));
