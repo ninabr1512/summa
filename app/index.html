@@ -12,13 +12,16 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.4">
+<link rel="stylesheet" href="style.css?v=0.9.6">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
 
 <header class="top">
   <img class="wordmark" src="logo.png" alt="Summa" width="151" height="24">
+  <button id="head-add" class="head-add" type="button" data-action="add" aria-label="Add a payment">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg><span>Add</span>
+  </button>
   <button class="settings-btn" type="button" aria-label="Settings" data-action="settings">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -213,7 +216,7 @@
   <button type="button" class="tab" aria-label="Invoices" data-view="invoices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button>
   <button type="button" class="tab" aria-label="Paid" data-view="paid"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></button>
 </nav>
-<button id="fab" class="fab" type="button" data-action="add" aria-label="Add a payment">
+<button id="fab" class="fab" type="button" data-action="add" aria-label="Add a payment" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg>
 </button>
 </div>
@@ -375,9 +378,9 @@
 
 <div id="toast" class="toast glass" role="status" aria-live="polite"><span class="toast-body"><span id="toast-text"></span><span id="toast-sub" hidden></span></span><button id="toast-undo" type="button" class="toast-undo" hidden>Undo</button></div>
 
-<script src="config.js?v=0.9.4"></script>
-<script src="logic.js?v=0.9.4"></script>
-<script src="pet.js?v=0.9.4"></script>
-<script src="app.js?v=0.9.4"></script>
+<script src="config.js?v=0.9.6"></script>
+<script src="logic.js?v=0.9.6"></script>
+<script src="pet.js?v=0.9.6"></script>
+<script src="app.js?v=0.9.6"></script>
 </body>
 </html>

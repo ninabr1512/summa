@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.4';
+  var APP_VERSION = '0.9.6';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -878,6 +878,13 @@
   window.addEventListener('hashchange', function () { showView(); if (currentView() === 'settings') renderPushDiag(); });
 
   document.querySelectorAll('.version').forEach(function (v) { v.textContent = 'v' + APP_VERSION; });
+  // The round add button joins the tab bar only when the header's Add has scrolled out of sight.
+  (function () {
+    var head = $('head-add'), fab = $('fab');
+    if (!('IntersectionObserver' in window)) { fab.hidden = false; return; }
+    new IntersectionObserver(function (es) { fab.hidden = es[0].isIntersecting; }, { threshold: 0 }).observe(head);
+  })();
+
   mirrorForPush();
   renderAll();
   showView();

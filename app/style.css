@@ -110,6 +110,11 @@ body {
   88% { transform: translateY(0) scale(1.04, .96); }
 }
 .pet svg { width: 100%; height: auto; display: block; }
+/* Breathing: the chest rises a little, all the time. Slower and deeper while asleep. */
+.pet-breath { transform-box: view-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
+.pet-sleeping .pet-breath { animation-duration: 5s; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.012, 1.028); } }
+@media (prefers-reduced-motion: reduce) { .pet-breath { animation: none; } }
 .bubble {
   /* Speech bubble: solid, not glass, with a soft retro offset shadow. It belongs to the pup. */
   position: relative; background: #fff; border: 2px solid #c9c2ea; border-radius: 20px 20px 20px 8px;
@@ -452,20 +457,25 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-diag { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .push-diag b { color: var(--ink); font-weight: 600; }
 
-/* Pearl add button: the orb from the top card, small and round */
-.fab {
-  flex: none; width: 58px; height: 58px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 50%; padding: 0; cursor: pointer;
-  display: grid; place-items: center; color: var(--accent);
-  background:
-    radial-gradient(circle at 32% 28%, #fff 0 14%, transparent 34%),
-    radial-gradient(circle at 72% 78%, rgba(143, 124, 247, .55), transparent 58%),
-    radial-gradient(circle at 22% 82%, rgba(255, 190, 215, .75), transparent 52%),
-    radial-gradient(circle at 82% 22%, rgba(160, 235, 215, .75), transparent 52%),
-    #efeaf8;
-  box-shadow: inset -5px -8px 14px rgba(124, 102, 240, .22), inset 5px 6px 12px rgba(255, 255, 255, .9), 0 10px 22px rgba(124, 102, 240, .28);
+/* Add: a dark blue pill in the header; once the header scrolls away, a round copy joins the tab bar */
+.top .wordmark { margin-right: auto; }
+.head-add {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; margin-right: 6px; padding: 0 16px 0 12px;
+  border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(59, 47, 181, .3);
 }
-/* The plus is drawn like the mm in the logo: thick, square-ended strokes in the same see-through blue violet */
-.fab svg { width: 26px; height: 26px; fill: #0d00a1; fill-opacity: .82; stroke: none; }
+.head-add svg { width: 16px; height: 16px; fill: currentColor; }
+.head-add:active { transform: scale(.97); }
+.fab {
+  flex: none; width: 58px; height: 58px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--accent); color: #fff;
+  box-shadow: 0 10px 22px rgba(59, 47, 181, .38);
+  animation: fab-in .22s ease-out;
+}
+.fab[hidden] { display: none; }
+@keyframes fab-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+/* The plus keeps the logo's square-ended strokes */
+.fab svg { width: 24px; height: 24px; fill: currentColor; }
 .fab:active { transform: scale(.95); }
 
 /* Add picker */

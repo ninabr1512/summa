@@ -216,8 +216,12 @@
         head.appendChild(g);
       });
     }
-    svg.appendChild(body);
-    svg.appendChild(head);
+    // Body and head breathe together inside one group (the motion is in CSS).
+    var breath = document.createElementNS(SVG_NS, 'g');
+    breath.setAttribute('class', 'pet-breath');
+    breath.appendChild(body);
+    breath.appendChild(head);
+    svg.appendChild(breath);
     el.textContent = '';
     el.className = 'pet pet-' + state;
     el.appendChild(svg);
