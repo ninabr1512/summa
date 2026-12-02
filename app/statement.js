@@ -1,58 +1,33 @@
 /*
  * Summa: find regular payments in a bank statement. Runs on the phone; the file never leaves it.
- * Reads CSV exports of Estonian banks (Swedbank, SEB, LHV, Coop, Luminor and similar, matched by
- * column names in Estonian, English or Russian) and ISO 20022 camt.053 XML statements.
- * Pure functions, no DOM: tested in tests.js.
+ * Files are turned into rows by the readers from budget-check (bankrows.js for CSV and HTML tables,
+ * xlsx.js, xls.js, pdfimport.js); this file adds camt.053 XML, turns rows into transactions
+ * and finds the payments that repeat. Pure functions, no DOM: tested in tests.js.
  */
 (function (root) {
   'use strict';
 
-  // ---- CSV ---------------------------------------------------------------------
+  // ---- Rows → transactions (rows come from a CSV, an HTML table, Excel or a PDF) ----
 
-  function splitCSV(text, sep) {
-    var rows = [], row = [], cell = '', q = false;
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
-      if (q) {
-        if (ch === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i++; } else q = false; }
-        else cell += ch;
-      } else if (ch === '"') q = true;
-      else if (ch === sep) { row.push(cell); cell = ''; }
-      else if (ch === '\n' || ch === '\r') {
-        if (ch === '\r' && text.charAt(i + 1) === '\n') i++;
-        row.push(cell); cell = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = [];
-      } else cell += ch;
-    }
-    row.push(cell); if (row.length > 1 || row[0] !== '') rows.push(row);
-    return rows;
-  }
+  var SKIP = /algsaldo|lõppsaldo|loppsaldo|käive|kaive|opening balance|closing balance|turnover|начальный (баланс|остаток)|конечный (баланс|остаток)|обороты|sākuma atlikums|beigu atlikums/i;
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
-  function guessSep(firstLine) {
-    var best = ';', n = -1;
-    [';', ',', '\t'].forEach(function (s) { var k = firstLine.split(s).length; if (k > n) { n = k; best = s; } });
-    return best;
-  }
-
-  var norm = function (s) { return String(s || '').toLowerCase().replace(/[^a-zа-яёõäöüšž0-9/]+/g, ' ').trim(); };
-  // Column name patterns, checked against the header row.
-  var COLS = {
-    rowType: /^(reat(ü|u)(ü|u)p|row type|тип строки)$/,
-    date: /(^|\s)(kuup(ä|a)ev|date|дата|tehingu kuup)/,
-    name: /(saaja\s*\/?\s*maksja|maksja\s*\/?\s*saaja|saaja nimi|maksja nimi|receiver|beneficiary|payee|counterparty|sender\s*\/\s*receiver name|получатель|плательщик|контрагент)/,
-    details: /(selgitus|kirjeldus|details|description|explanation|пояснение|описание|назначение)/,
-    amount: /^(summa|amount|сумма|tehingu summa)/,
-    dc: /(deebet\s*\/\s*kreedit|debit\s*\/\s*credit|d\s*\/\s*k|d\s*\/\s*c|дебет\s*\/\s*кредит|^d\/k$)/,
-    currency: /^(valuuta|currency|валюта)$/
-  };
-
-  function findCols(header) {
-    var h = header.map(norm), out = {};
-    Object.keys(COLS).forEach(function (k) {
-      for (var i = 0; i < h.length; i++) if (out[k] == null && COLS[k].test(h[i])) out[k] = i;
-    });
-    // "Sender/receiver name" beats "Sender/receiver account" when both match loosely.
-    if (out.name != null && /account|konto|счёт|счет/.test(h[out.name])) {
-      for (var j = 0; j < h.length; j++) if (/name|nimi|имя|наименование/.test(h[j]) && COLS.name.test(h[j] + ' receiver')) { out.name = j; break; }
+  /** core: bankrows.js (budget-check). Returns transactions, or null when no date and amount columns are found. */
+  function fromRows(rows, core) {
+    rows = (rows || []).map(function (r) { return r.map(function (v) { return v == null ? '' : String(v); }); });
+    var map = core.mapColumns(rows);
+    if (!map) return null;
+    var out = [];
+    for (var i = map.headerRow + 1; i < rows.length; i++) {
+      var row = rows[i];
+      var get = function (k) { return map[k] !== undefined ? (row[map[k]] || '').trim() : ''; };
+      if (map.rowtype !== undefined && get('rowtype') && get('rowtype') !== '20') continue;   // Swedbank: 20 = a transaction
+      var payee = get('payee'), desc = get('desc');
+      if (SKIP.test(payee + ' ' + desc)) continue;
+      var d = core.parseDate(get('date')), amt = core.parseSigned(get('amount'));
+      if (!d || amt === null || amt === 0) continue;
+      var dc = get('dc').toLowerCase();
+      out.push({ date: iso(d), amount: Math.abs(amt), out: dc ? dc === 'd' : amt < 0, name: payee, details: desc });
     }
     return out;
   }
@@ -63,39 +38,6 @@
     if (s.indexOf(',') > -1 && s.indexOf('.') > -1) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     else s = s.replace(',', '.');
     return parseFloat(s);
-  }
-
-  function parseDate(s) {
-    s = String(s || '').trim();
-    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (m) return m[1] + '-' + m[2] + '-' + m[3];
-    m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
-    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
-    return null;
-  }
-
-  function parseCSV(text) {
-    var firstLine = text.split(/\r?\n/)[0];
-    var rows = splitCSV(text, guessSep(firstLine));
-    // The header is the first row where date and amount columns are found.
-    for (var hi = 0; hi < Math.min(rows.length, 15); hi++) {
-      var c = findCols(rows[hi]);
-      if (c.date != null && c.amount != null && (c.name != null || c.details != null)) break;
-    }
-    if (hi >= Math.min(rows.length, 15)) return null;
-    var out = [];
-    rows.slice(hi + 1).forEach(function (r) {
-      if (c.rowType != null && r[c.rowType] && String(r[c.rowType]).trim() !== '20') return;   // Swedbank: 20 = a transaction
-      var date = parseDate(r[c.date]), amt = parseNumber(r[c.amount]);
-      if (!date || isNaN(amt)) return;
-      var dc = c.dc != null ? String(r[c.dc] || '').trim().toUpperCase() : '';
-      var outgoing = dc ? (dc === 'D' || dc === 'DEBIT' || dc === 'DEEBET' || dc === 'Д') : amt < 0;
-      if (c.currency != null && r[c.currency] && String(r[c.currency]).trim().toUpperCase() !== 'EUR') return;
-      out.push({ date: date, amount: Math.abs(amt), out: outgoing,
-                 name: c.name != null ? String(r[c.name] || '').trim() : '',
-                 details: c.details != null ? String(r[c.details] || '').trim() : '' });
-    });
-    return out;
   }
 
   // ---- camt.053 XML ------------------------------------------------------------
@@ -114,7 +56,8 @@
       var amtM = e.match(/<(?:\w+:)?Amt(?:\s+Ccy="([A-Z]{3})")?[^>]*>([^<]+)</);
       if (!amtM || (amtM[1] && amtM[1] !== 'EUR')) continue;
       var out_ = decodeXML(tag(e, 'CdtDbtInd')) === 'DBIT';
-      var date = parseDate(decodeXML(tag(tag(e, 'BookgDt'), 'Dt')) || decodeXML(tag(tag(e, 'ValDt'), 'Dt')));
+      var raw = decodeXML(tag(tag(e, 'BookgDt'), 'Dt')) || decodeXML(tag(tag(e, 'ValDt'), 'Dt'));
+      var date = /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : null;
       var parties = tag(e, 'RltdPties');
       var who = decodeXML(tag(tag(parties, out_ ? 'Cdtr' : 'Dbtr'), 'Nm'));
       var details = decodeXML(tag(e, 'Ustrd')) || decodeXML(tag(e, 'AddtlNtryInf'));
@@ -123,13 +66,14 @@
     return out;
   }
 
-  /** {format, transactions} or null when the file isn't a statement we can read. */
-  function parseStatement(text) {
+  /** Text file → {format, transactions}, or null when it isn't a statement we can read. core: bankrows.js. */
+  function parseStatement(text, core) {
     text = String(text || '').replace(/^﻿/, '');
     if (/<(\w+:)?BkToCstmrStmt|<(\w+:)?Ntry[\s>]/.test(text)) return { format: 'camt.053', transactions: parseCamt(text) };
     if (/^%PDF/.test(text)) return { format: 'pdf', transactions: [] };
-    var t = parseCSV(text);
-    return t ? { format: 'csv', transactions: t } : null;
+    var table = /<table\b/i.test(text.slice(0, 5000));
+    var t = fromRows(table ? core.htmlTableRows(text) : core.parseCSV(text).rows, core);
+    return t ? { format: table ? 'html' : 'csv', transactions: t } : null;
   }
 
   // ---- Finding regular payments --------------------------------------------------
@@ -139,12 +83,12 @@
 
   /** A readable payee name from the counterparty or, for card payments, the description. */
   function payeeName(t) {
-    var n = t.name && !/^\d+$/.test(t.name) ? t.name : '';
+    var n = t.name && !/^\d+$/.test(t.name) ? t.name.split(' \u00b7 ')[0] : '';   // PDF line mode joins name · description
     if (!n) {
       var q = t.details.match(/'([^']{2,})'/);    // Swedbank card rows: 'NETFLIX.COM' 12.11.26 ...
       n = q ? q[1] : t.details.split(/\s{2,}|\s\d{2}[./]\d{2}/)[0];
     }
-    n = n.replace(/\*+/g, ' ').replace(/\b(www\.|\.com|\.ee|\.eu|\.net)\b/gi, ' ').replace(/\b(as|oü|ou|ltd|ab|gmbh|inc|llc|sia|uab)\b\.?/gi, ' ');
+    n = n.replace(/\*+/g, ' ').replace(/\b(www\.|\.com|\.ee|\.eu|\.net)\b/gi, ' ').replace(/(^|\s)(as|oü|ou|ltd|ab|gmbh|inc|llc|sia|uab)\.?(?=\s|$)/gi, ' ');
     n = n.replace(/\s+\d[\d\s/-]*$/, '').replace(/\s+/g, ' ').trim();
     if (!n) return '';
     if (n === n.toUpperCase()) n = n.toLowerCase().replace(/(^|\s|-)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });
@@ -158,12 +102,17 @@
   /**
    * Outgoing payments to the same payee that repeat monthly (or yearly) for a similar amount.
    * existing: items already in Summa, skipped by name. addMonths: from logic.js.
+   * core (bankrows.js, optional): its categories leave out groceries, transport and own transfers.
    * Returns [{name, amount, type, period, nextDate, auto, times, lastDate}].
    */
-  function findRegular(transactions, existing, today, addMonths) {
+  // Spending that repeats but isn't a bill: groceries, cafés, transport, moving money between own accounts.
+  var NOT_BILLS = { food: 1, transport: 1, ignore: 1, invest: 1 };
+
+  function findRegular(transactions, existing, today, addMonths, core) {
     var groups = {};
     transactions.forEach(function (t) {
       if (!t.out || !(t.amount > 0)) return;
+      if (core && core.categorize && NOT_BILLS[core.categorize(t.name + ' ' + t.details)]) return;
       var n = payeeName(t); if (!n) return;
       var k = key(n); if (!k) return;
       (groups[k] = groups[k] || { name: n, list: [] }).list.push(t);
@@ -203,7 +152,7 @@
     return found.sort(function (a, b) { return a.nextDate < b.nextDate ? -1 : a.nextDate > b.nextDate ? 1 : 0; });
   }
 
-  var api = { parseStatement: parseStatement, findRegular: findRegular, payeeName: payeeName, parseNumber: parseNumber };
+  var api = { parseStatement: parseStatement, fromRows: fromRows, findRegular: findRegular, payeeName: payeeName, parseNumber: parseNumber };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SummaStatement = api;
 })(this);

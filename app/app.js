@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.8';
+  var APP_VERSION = '0.9.9';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -813,21 +813,47 @@
   function showDialog(id) { var d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   function hideDialog(id) { var d = $(id); if (d.close) d.close(); else d.removeAttribute('open'); }
 
-  function decode(buf) {
-    var t = new TextDecoder('utf-8').decode(buf);
-    if (t.indexOf('\ufffd') > -1) { try { t = new TextDecoder('windows-1257').decode(buf); } catch (e) { /* keep utf-8 */ } }
-    return t;
+  /** Any statement file → Promise of {transactions} or {error}. The type comes from the content, not the name. */
+  function readStatement(buf) {
+    var core = window.Statement, bytes = new Uint8Array(buf), kind = core.sniff(bytes);
+    if (kind === 'pdf') {
+      return window.PdfImport.read(buf).then(function (r) {
+        if (!r.ok) return { error: r.error === 'pdf_locked' ? 'pdf_locked' : r.error === 'pdf_no_text' ? 'pdf_scan' : 'unreadable' };
+        var tx = SS.fromRows(r.rows, core); return tx ? { transactions: tx } : { error: 'unreadable' };
+      });
+    }
+    if (kind === 'xlsx' || kind === 'xls') {
+      var x = (kind === 'xlsx' ? window.Xlsx : window.Xls).read(buf);
+      var tx = x.ok ? SS.fromRows(x.rows, core) : null;
+      return Promise.resolve(tx ? { transactions: tx } : { error: 'unreadable' });
+    }
+    // Text: UTF-8 first, then the Baltic and Cyrillic Windows encodings banks still use.
+    var encs = ['utf-8', 'windows-1257', 'windows-1251'];
+    for (var i = 0; i < encs.length; i++) {
+      var text; try { text = new TextDecoder(encs[i]).decode(bytes); } catch (e) { continue; }
+      var p = SS.parseStatement(text, core);
+      if (p && p.transactions.length) return Promise.resolve({ transactions: p.transactions });
+      if (i === 0 && text.indexOf('\ufffd') === -1) break;     // valid UTF-8 and still nothing: other encodings won't help
+    }
+    return Promise.resolve({ error: 'unreadable' });
   }
+
+  var IMPORT_ERR = {
+    unreadable: "Couldn't find payments in this file. Try the statement as CSV, Excel or PDF from your internet bank",
+    pdf_locked: 'This PDF has a password. Save it without one and try again',
+    pdf_scan: 'This PDF is a scan, so there is no text to read. Download the statement as CSV or PDF from your internet bank'
+  };
 
   $('import-file').addEventListener('change', function () {
     var file = this.files && this.files[0]; if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { toast('This file is too big for a statement'); return; }
-    file.arrayBuffer().then(function (buf) {
-      var parsed = SS.parseStatement(decode(buf));
-      if (!parsed) { toast("Couldn't read this file. Try a CSV from your internet bank"); return; }
-      if (parsed.format === 'pdf') { toast("PDF isn't supported yet. Download a CSV from your internet bank"); return; }
-      found = SS.findRegular(parsed.transactions, state.items, L.todayISO(), L.addMonths);
-      renderImport(parsed.transactions.length);
+    if (/^(image|video|audio)\//.test(file.type)) { toast("That's not a bank statement"); return; }
+    if (file.size > 20 * 1024 * 1024) { toast('This file is too big for a statement'); return; }
+    toast('Reading the statement…');
+    file.arrayBuffer().then(readStatement).then(function (r) {
+      if (r.error) { toast(IMPORT_ERR[r.error]); return; }
+      found = SS.findRegular(r.transactions, state.items, L.todayISO(), L.addMonths, window.Statement);
+      $('toast').classList.remove('show');
+      renderImport(r.transactions.length);
       showDialog('sheet-import');
     }, function () { toast("Couldn't open this file"); });
   });

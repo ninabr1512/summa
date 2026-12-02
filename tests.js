@@ -32,7 +32,7 @@ function sub(name, amount, period, nextDate) {
 
 // --- Bank statements (made-up data)
 (function () {
-  var S = require('./app/statement.js');
+  var S = require('./app/statement.js'), core = require('./app/bankrows.js');
   var T = '2026-12-03';
   var swed = [
     '"Kliendi konto";"Reatüüp";"Kuupäev";"Saaja/Maksja";"Selgitus";"Summa";"Valuuta";"Deebet/Kreedit";"Arhiveerimistunnus";"Tehingu tüüp";"Viitenumber";"Dokumendi number"',
@@ -50,7 +50,7 @@ function sub(name, amount, period, nextDate) {
     '"EE001";"20";"25.10.2026";"TÖÖANDJA OÜ";"Palk";"1500,00";"EUR";"K";"11";"MK";"";""',
     '"EE001";"86";"30.11.2026";"";"Lõppsaldo";"900,00";"EUR";"K";"";"LS";"";""'
   ].join('\r\n');
-  var p = S.parseStatement(swed);
+  var p = S.parseStatement(swed, core);
   eq('statement: swedbank csv read', [p.format, p.transactions.length], ['csv', 11]);
   var f = S.findRegular(p.transactions, [], T, L.addMonths);
   eq('statement: finds netflix and esto, not groceries or salary', f.map(function (x) { return x.name; }), ['Esto', 'Netflix']);
@@ -67,7 +67,7 @@ function sub(name, amount, period, nextDate) {
     'EE002,3,2026-10-03,EE99,Spotify AB,,,D,-11.99,,c,Spotify Premium,0,EUR',
     'EE002,4,2026-11-03,EE99,Spotify AB,,,D,-11.99,,d,Spotify Premium,0,EUR'
   ].join('\n');
-  var q = S.findRegular(S.parseStatement(lhv).transactions, [], T, L.addMonths);
+  var q = S.findRegular(S.parseStatement(lhv, core).transactions, [], T, L.addMonths);
   eq('statement: lhv csv, price rise still counts', [q.length, q[0] && q[0].name, q[0] && q[0].amount, q[0] && q[0].nextDate], [1, 'Spotify', 11.99, '2026-12-03']);
 
   var camt = '<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>' +
@@ -75,12 +75,12 @@ function sub(name, amount, period, nextDate) {
       return '<Ntry><Amt Ccy="EUR">25.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><BookgDt><Dt>' + d + '</Dt></BookgDt>' +
         '<NtryDtls><TxDtls><RltdPties><Cdtr><Nm>Telia Eesti AS</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Arve</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>';
     }).join('') + '</Stmt></BkToCstmrStmt></Document>';
-  var c = S.parseStatement(camt);
+  var c = S.parseStatement(camt, core);
   var cf = S.findRegular(c.transactions, [], T, L.addMonths);
   eq('statement: camt.053', [c.format, cf.length, cf[0] && cf[0].name, cf[0] && cf[0].nextDate], ['camt.053', 1, 'Telia Eesti', '2026-12-20']);
   eq('statement: a bill paid by transfer is not automatic', cf[0] && cf[0].auto, false);
-  eq('statement: pdf is recognised, not read', S.parseStatement('%PDF-1.7 ...').format, 'pdf');
-  eq('statement: random text is not a statement', S.parseStatement('hello\nworld'), null);
+  eq('statement: pdf is recognised, not read', S.parseStatement('%PDF-1.7 ...', core).format, 'pdf');
+  eq('statement: random text is not a statement', S.parseStatement('hello\nworld', core), null);
   eq('statement: amounts', [S.parseNumber('1 234,56'), S.parseNumber('1,234.56'), S.parseNumber('-12.99')], [1234.56, 1234.56, -12.99]);
 })();
 

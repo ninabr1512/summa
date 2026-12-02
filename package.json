@@ -1,0 +1,11 @@
+{
+  "name": "summa",
+  "private": true,
+  "description": "Summa: upcoming payments in one place. Static PWA, no build step.",
+  "scripts": {
+    "test": "node tests.js && node tests-files.mjs"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "6.5.438"
+  }
+}
