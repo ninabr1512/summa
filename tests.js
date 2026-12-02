@@ -20,11 +20,12 @@ function sub(name, amount, period, nextDate) {
   eq('notify: nothing -> test', L.notificationText([], [], T).kind, 'test');
   eq('notify: auto payment today is not a reminder', L.notificationText([net], [], T).kind, 'test');
   var one = L.notificationText([gym, esto], [], T);
-  eq('notify: overdue wins over today', one.title, '\u23f0 Gym is overdue');
-  eq('notify: overdue body', one.body, '\u20ac45.00, was due 8 Dec. Paid already? Tap Pay in Summa');
-  eq('notify: one due today', L.notificationText([esto], [], T).title, '\ud83d\udcc5 ESTO 3 is due today');
+  eq('notify: overdue wins over today', one.title, '\ud83d\ude1f Oops! Gym is overdue');
+  eq('notify: overdue body', one.body, '\u20ac45.00 since 8 Dec');
+  eq('notify: two overdue', L.notificationText([gym, Object.assign({}, gym, { id: 'g2', name: 'Pool' })], [], T).title, '\ud83d\ude1f Oops! 2 payments are overdue');
+  eq('notify: one due today', [L.notificationText([esto], [], T).title, L.notificationText([esto], [], T).body], ['\u23f0 Psst, ESTO 3 is waiting', '\u20ac63.30 due today']);
   var two = L.notificationText([esto, dent], [], T);
-  eq('notify: two due today', [two.title, two.body], ['\ud83d\udcc5 2 payments are due today', 'Dentist, ESTO 3, \u20ac153.30 in total']);
+  eq('notify: two due today', [two.title, two.body], ['\u23f0 Psst, 2 payments are waiting', 'Dentist and ESTO 3, \u20ac153.30 today']);
   var paidGym = [L.payRecord(gym, '2026-12-08', T)];
   eq('notify: paid overdue is gone', L.notificationText([gym], paidGym, T).kind, 'test');
 })();
