@@ -80,7 +80,7 @@ body {
 .sub { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
 /* Overdue and still due side by side; overdue gets the tinted panel and red figure. */
 .totals.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.split .stat { padding: 12px 6px 13px; border-radius: 18px; }
+.split .stat { padding: 8px 6px 4px; }
 .split .label { font-size: 14px; }
 .lbl-short, .split .lbl-full { display: none; }
 .split .lbl-short { display: inline; }
@@ -89,11 +89,12 @@ body {
 .split.long .big { font-size: 27px; }
 .split.long .cents { font-size: 18px; }
 .split .sub { margin-top: 4px; font-size: 14px; }
-.stat.late { background: rgba(179, 38, 63, .09); box-shadow: inset 0 0 0 1px rgba(179, 38, 63, .14); }
-.late .label { color: #b3263f; font-weight: 700; }
-.late .big, .late .cents { color: #b3263f; }
+/* A thin divider instead of a tinted panel; the red figure carries the emphasis. */
+.split .stat + .stat { border-left: 1px solid rgba(40, 30, 100, .1); }
+.late .label { color: #b52c38; font-weight: 700; }
+.late .big, .late .cents { color: #b52c38; }
 .late .cents { opacity: .75; }
-.late .sub { color: #8f2a3d; }
+.late .sub { color: #902d36; }
 
 /* Pup + speech bubble */
 .pet-row { display: flex; align-items: flex-end; gap: 6px; margin: 20px 0 0; }
@@ -244,7 +245,7 @@ body {
 .sheet input:focus, .money:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(59, 47, 181, .14); }
 .money input:focus { box-shadow: none; }
 .sheet input[aria-invalid="true"], .money:has(input[aria-invalid="true"]) { border-color: #c4314b; }
-.err { color: #b3263f; font-size: 13px; line-height: 1.4; margin: 6px 2px 0; }
+.err { color: #b52c38; font-size: 13px; line-height: 1.4; margin: 6px 2px 0; }
 .err:empty { display: none; }
 .seg-wrap { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
 .seg-wrap legend.field { margin: 0 2px 8px; }
@@ -260,11 +261,11 @@ body {
 }
 .primary:active { transform: scale(.99); }
 .danger {
-  margin-top: 10px; min-height: 48px; border: 0; border-radius: 999px; background: none; color: #b3263f;
+  margin-top: 10px; min-height: 48px; border: 0; border-radius: 999px; background: none; color: #b52c38;
   font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
 }
-.danger.armed { background: #b3263f; color: #fff; }
-.danger:focus-visible { outline: 3px solid rgba(179, 38, 63, .4); }
+.danger.armed { background: #b52c38; color: #fff; }
+.danger:focus-visible { outline: 3px solid rgba(181, 44, 56, .4); }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet[open] { animation: none; }
@@ -290,11 +291,11 @@ body {
 .pay-btn { border: 0; background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(59, 47, 181, .28); }
 .pay-btn:active { transform: scale(.96); }
 .undo-btn { border: 1.5px solid #d9d4ee; background: #fff; color: var(--accent-ink); }
-.undo-btn.armed { background: #b3263f; border-color: #b3263f; color: #fff; }
+.undo-btn.armed { background: #b52c38; border-color: #b52c38; color: #fff; }
 .pay-btn:focus-visible, .undo-btn:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-offset: 2px; }
 .auto-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); background: #efedf7; border-radius: 999px; padding: 5px 10px; }
-.group-h.late { color: #b3263f; }
-.pay-row.late .pay-meta { color: #b3263f; }
+.group-h.late { color: #b52c38; }
+.pay-row.late .pay-meta { color: #b52c38; }
 .month-h { display: flex; justify-content: space-between; }
 .month-total { font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .done-icon { opacity: .75; }
