@@ -10,6 +10,25 @@ function sub(name, amount, period, nextDate) {
   return { type: 'subscription', name: name, amount: amount, period: period, nextDate: nextDate };
 }
 
+// --- Notification text
+(function () {
+  var T = '2026-12-10';
+  var gym = { id: 'g', type: 'subscription', name: 'Gym', amount: 45, period: 'month', nextDate: '2026-12-08', auto: false };
+  var esto = { id: 'e', type: 'loan', name: 'ESTO 3', amount: 63.3, day: 10, firstDate: '2026-12-10', lastDate: '2027-02-10', auto: false };
+  var net = { id: 'n', type: 'subscription', name: 'Netflix', amount: 12.99, period: 'month', nextDate: '2026-12-10', auto: true };
+  var dent = { id: 'd', type: 'invoice', name: 'Dentist', amount: 90, dueDate: '2026-12-10' };
+  eq('notify: nothing -> test', L.notificationText([], [], T).kind, 'test');
+  eq('notify: auto payment today is not a reminder', L.notificationText([net], [], T).kind, 'test');
+  var one = L.notificationText([gym, esto], [], T);
+  eq('notify: overdue wins over today', one.title, '\u23f0 Gym is overdue');
+  eq('notify: overdue body', one.body, '\u20ac45.00, was due 8 Dec. Paid already? Tap Pay in Summa');
+  eq('notify: one due today', L.notificationText([esto], [], T).title, '\ud83d\udcc5 ESTO 3 is due today');
+  var two = L.notificationText([esto, dent], [], T);
+  eq('notify: two due today', [two.title, two.body], ['\ud83d\udcc5 2 payments are due today', 'Dentist, ESTO 3, \u20ac153.30 in total']);
+  var paidGym = [L.payRecord(gym, '2026-12-08', T)];
+  eq('notify: paid overdue is gone', L.notificationText([gym], paidGym, T).kind, 'test');
+})();
+
 // --- Amounts
 eq('amount: comma decimal', L.parseAmount('9,99').value, 9.99);
 eq('amount: dot decimal', L.parseAmount('9.99').value, 9.99);

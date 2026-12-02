@@ -3,7 +3,7 @@
  * Network first, so a new version shows up as soon as you're online (Safari kept old files before);
  * the cache is only the fallback when offline. Change VERSION with every release.
  */
-var VERSION = 'summa-0.8.6';
+var VERSION = 'summa-0.8.7';
 var FILES = ['./', 'index.html', 'style.css', 'logic.js', 'pet.js', 'app.js', 'logo.png',
              'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2',
              'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -32,13 +32,26 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-// Push notifications. The payload is JSON: {title, body}. Without one, a generic reminder is shown.
+// Push notifications. The text is built here from the copy of the user's data (see mirrorForPush
+// in app.js): overdue first, then what's due today, otherwise "Test". The server sends no content.
+importScripts('logic.js');
+
+function textFromData() {
+  return caches.open('summa-data').then(function (c) { return c.match('state.json'); })
+    .then(function (res) { return res ? res.json() : { items: [], paid: [] }; })
+    .then(function (d) {
+      var L = self.SummaLogic;
+      var paid = (d.paid || []).concat(L.settleAuto(d.items || [], d.paid || [], L.todayISO()));
+      return L.notificationText(d.items || [], paid, L.todayISO());
+    })
+    .catch(function () { return { title: '\ud83e\uddea Test', body: 'Nothing is due or late today' }; });
+}
+
 self.addEventListener('push', function (e) {
-  var data = {};
-  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(data.title || 'Summa', {
-    body: data.body || 'You have payments to check',
-    icon: 'icon-192.png', badge: 'icon-192.png', tag: data.tag || 'summa'
+  e.waitUntil(textFromData().then(function (n) {
+    return self.registration.showNotification(n.title, {
+      body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'summa-' + n.kind
+    });
   }));
 });
 

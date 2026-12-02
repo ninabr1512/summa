@@ -380,7 +380,43 @@
     };
   }
 
+  // ---- Notification text -----------------------------------------------------
+  // Built on the phone from the user's own data, so a push from a server never carries names or sums.
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function eur(n) { return '\u20ac' + (Math.round(n * 100) / 100).toFixed(2); }
+  function shortDay(iso) { var p = parts(iso); return p.d + ' ' + MONTHS[p.m - 1]; }
+  function names(list) {
+    var n = list.map(function (o) { return o.item.name; });
+    return n.length > 3 ? n.slice(0, 3).join(', ') + ' and ' + (n.length - 3) + ' more' : n.join(', ');
+  }
+
+  /** {title, body}: overdue first, then manual payments due today, otherwise a plain test line. */
+  function notificationText(items, paid, today) {
+    var late = overdue(items, paid, today);
+    if (late.length === 1) {
+      var o = late[0];
+      return { kind: 'overdue', title: '\u23f0 ' + o.item.name + ' is overdue',
+               body: eur(o.amount) + ', was due ' + shortDay(o.date) + '. Paid already? Tap Pay in Summa' };
+    }
+    if (late.length > 1) {
+      return { kind: 'overdue', title: '\u23f0 ' + late.length + ' payments are overdue',
+               body: names(late) + '. Paid already? Tap Pay in Summa' };
+    }
+    var due = openPayments(items.filter(function (it) { return !isAuto(it); }), paid, today, today);
+    if (due.length === 1) {
+      return { kind: 'today', title: '\ud83d\udcc5 ' + due[0].item.name + ' is due today',
+               body: eur(due[0].amount) + '. Pay it in your bank, then tap Pay in Summa' };
+    }
+    if (due.length > 1) {
+      return { kind: 'today', title: '\ud83d\udcc5 ' + due.length + ' payments are due today',
+               body: names(due) + ', ' + eur(sum(due)) + ' in total' };
+    }
+    return { kind: 'test', title: '\ud83e\uddea Test', body: 'Nothing is due or late today' };
+  }
+
   var api = {
+    notificationText: notificationText,
     parseAmount: parseAmount, isValidISO: isValidISO, todayISO: todayISO,
     addDays: addDays, diffDays: diffDays, addMonths: addMonths, monthBounds: monthBounds,
     lastLoanDate: lastLoanDate, startOf: startOf, isAuto: isAuto, occurrences: occurrences,

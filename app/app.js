@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.6';
+  var APP_VERSION = '0.8.7';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -35,8 +35,20 @@
   }
 
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); mirrorForPush(); return true; }
     catch (e) { toast("Couldn't save on this device"); return false; }
+  }
+
+  // The service worker can't read localStorage, so a copy goes to this phone's cache storage.
+  // A push then shows what is really overdue or due today, and the server never sees it.
+  function mirrorForPush() {
+    try {
+      if (!window.caches) return;
+      var body = JSON.stringify({ items: state.items, paid: state.paid });
+      caches.open('summa-data').then(function (c) {
+        return c.put('state.json', new Response(body, { headers: { 'Content-Type': 'application/json' } }));
+      }).catch(function () {});
+    } catch (e) { /* not available here */ }
   }
 
   /** Change state, save, and roll back if saving fails. */
@@ -726,7 +738,8 @@
   }
   function pushLocal() {
     askPermission().then(swReady).then(function (reg) {
-      return reg.showNotification('Gym is due today', { body: '€45.00. Pay it in your bank, then tap Pay in Summa', icon: 'icon-192.png', tag: 'summa-local' });
+      var n = L.notificationText(state.items, state.paid, L.todayISO());
+      return reg.showNotification(n.title, { body: n.body, icon: 'icon-192.png', tag: 'summa-local' });
     }).then(function () { pushStatus('Sent. If nothing showed up, lock the phone and try again.'); }, explain);
   }
   function b64ToBytes(s) {
@@ -827,6 +840,7 @@
   window.addEventListener('hashchange', showView);
 
   document.querySelectorAll('.version').forEach(function (v) { v.textContent = 'v' + APP_VERSION; });
+  mirrorForPush();
   renderAll();
   showView();
 

@@ -8,14 +8,8 @@ const PUBLIC_KEY = 'BC8SMeYPBSvpXFnEPmy6WKHEQ--7gcH4cEM8-qCrpGit5YgiaTLxeEFPBLgH
 const sub = JSON.parse(process.env.PUSH_SUBSCRIPTION);
 webpush.setVapidDetails('mailto:summa-test@example.com', PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 
-const MESSAGES = [
-  { title: 'Netflix is due tomorrow', body: '€12.99, paid automatically' },
-  { title: 'Gym is due today', body: '€45.00. Pay it in your bank, then tap Pay in Summa' },
-  { title: 'ESTO 3 is due today', body: '€63.30, 3 payments left' },
-  { title: 'Dentist is overdue', body: '€90.00, was due yesterday' },
-  { title: '2 payments are waiting', body: 'Gym and ESTO 3 still need paying' },
-  { title: 'Last test', body: 'That was the push test. Thanks for trying it' }
-];
+// The phone writes the text itself from its own data, so these payloads carry nothing personal.
+const MESSAGES = Array.from({ length: 6 }, (_, i) => ({ n: i + 1 }));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -23,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (i) await sleep(5 * 60 * 1000);
     const m = MESSAGES[i];
     try {
-      const res = await webpush.sendNotification(sub, JSON.stringify({ ...m, tag: 'summa-test-' + i }), { TTL: 600 });
+      const res = await webpush.sendNotification(sub, JSON.stringify(m), { TTL: 600 });
       console.log(new Date().toISOString(), 'sent', i + 1, 'of', MESSAGES.length, 'status', res.statusCode);
     } catch (e) {
       console.log(new Date().toISOString(), 'failed', i + 1, e.statusCode, e.body);
