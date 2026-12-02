@@ -410,3 +410,6 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .guide-sec b { font-size: 15px; font-weight: 600; }
 .guide-sec li span { font-size: 14px; color: var(--muted); line-height: 1.4; }
 #guide .ghost { margin-top: 34px; }
+.tip.no-arrow::before, .tip.no-arrow::after { display: none; }
+.tip-actions { gap: 8px; }
+.tip-btn.quiet { background: none; color: var(--accent-ink); }

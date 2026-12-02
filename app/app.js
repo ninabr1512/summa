@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.0';
+  var APP_VERSION = '0.8.1';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -247,7 +247,23 @@
     }
 
     // App icon badge: overdue plus due today. Shows only where the system allows it.
-    updateBadge(late.length + (byGroup.today ? byGroup.today.length : 0));
+    var due = late.length + (byGroup.today ? byGroup.today.length : 0);
+    updateBadge(due);
+
+    // iPhone shows the badge only after notifications are allowed. Ask when it matters, once.
+    var canAsk = 'Notification' in window && Notification.permission === 'default' && !!navigator.setAppBadge;
+    if (due && canAsk && !tips.badge) {
+      var bt = el('div', 'tip');
+      bt.setAttribute('role', 'note');
+      bt.appendChild(el('h3', '', 'Want a red dot on the app icon?'));
+      bt.appendChild(el('p', '', "It shows how many payments are due or late. Your phone will ask to allow notifications, that's what turns the dot on."));
+      var acts = el('div', 'tip-actions');
+      var no = el('button', 'tip-btn quiet', 'Not now'); no.type = 'button'; no.dataset.action = 'badge-no';
+      var yes = el('button', 'tip-btn', 'Turn on'); yes.type = 'button'; yes.dataset.action = 'badge-yes';
+      acts.appendChild(no); acts.appendChild(yes); bt.appendChild(acts);
+      bt.classList.add('no-arrow');
+      list.appendChild(bt);
+    }
 
     $('add-h').textContent = items.length ? 'Add a payment' : 'Add your first payment';
 
@@ -731,7 +747,17 @@
     else if (b.dataset.action === 'close') closeSheet();
     else if (b.dataset.action === 'delete') onDelete();
     else if (b.dataset.action === 'tip-pay') { setTip('pay', true); renderAll(); }
-    else if (b.dataset.action === 'tips-again') { setTip('pay', false); location.hash = ''; toast('Tips will show again'); }
+    else if (b.dataset.action === 'badge-no') { setTip('badge', true); renderAll(); }
+    else if (b.dataset.action === 'badge-yes') {
+      setTip('badge', true);
+      try {
+        Notification.requestPermission().then(function (r) {
+          renderAll();
+          toast(r === 'granted' ? 'The dot is on' : 'Notifications are off, so no dot');
+        });
+      } catch (err) { renderAll(); }
+    }
+    else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'settings') toast('Settings are coming next');
     else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
   });
