@@ -29,8 +29,8 @@ Edge Functions, Secrets (or Project Settings, Edge Functions), add:
 ## 5. Functions
 Edge Functions, Deploy a new function, Via editor:
 1. Name `subscribe`, paste `supabase/functions/subscribe/index.ts`, Deploy.
-   Then in its settings turn **Verify JWT off** (the app has no login).
-2. Name `send`, paste `supabase/functions/send/index.ts`, Deploy. Leave **Verify JWT on**.
+2. Name `send`, paste `supabase/functions/send/index.ts`, Deploy.
+3. In each function's settings turn **Verify JWT off**. `send` checks the admin itself.
 
 ## 6. Admin sign-in
 1. Authentication, Users, Add user, Create new user: your admin email (any password, it isn't used).

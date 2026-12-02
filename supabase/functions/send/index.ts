@@ -3,7 +3,7 @@
 //   POST  { mode: 'text', title, body }  everyone gets this text
 //         { mode: 'check' }              each phone shows its own overdue or due-today payments
 // Only the signed-in user whose email equals ADMIN_EMAIL may call it.
-// Deploy with "Verify JWT" turned ON.
+// Deploy with "Verify JWT" turned OFF: this function checks the signed-in user itself.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3';
 
