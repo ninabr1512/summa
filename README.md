@@ -8,6 +8,7 @@ Live: https://ninabr1512.github.io/summa/ (landing) and https://ninabr1512.githu
 ## Files
 
 - `index.html`, `landing.css`, `landing.js`, `img/`: the landing page with install steps
+- `boot.js`, `manifest.webmanifest`: opened from the home screen, the landing page goes straight to the app
 - `app/index.html`, `app/style.css`: the app's screens and styles
 - `app/logic.js`: dates, totals and validation, pure functions with no screen code
 - `app/app.js`: storage on the device, forms, tabs, paying
