@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.6';
+  var APP_VERSION = '0.9.7';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -282,6 +282,8 @@
 
     // The add tiles are for the very first payment; after that the pearl button does the job.
     $('add-section').hidden = items.length > 0;
+    // The statement banner helps at the start; it goes away after an import, a dismiss or three payments.
+    $('import-banner').hidden = items.length >= 3 || !!tips.imported || !!tips.importNo;
 
     // The pup and what it says.
     clearedNow = clearedNow && L.allClear(items, today, paid);
@@ -801,6 +803,90 @@
   // Already allowed: refresh the registration quietly on every start.
   if ('Notification' in window && Notification.permission === 'granted') setTimeout(function () { registerPush().catch(function () {}); }, 1500);
 
+  // ---- Import from a bank statement (read on the phone, never uploaded) -----------
+
+  var SS = window.SummaStatement, found = [];
+  var MONTHS_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function openImport() { closePicker(); var f = $('import-file'); f.value = ''; f.click(); }
+  function showDialog(id) { var d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function hideDialog(id) { var d = $(id); if (d.close) d.close(); else d.removeAttribute('open'); }
+
+  function decode(buf) {
+    var t = new TextDecoder('utf-8').decode(buf);
+    if (t.indexOf('\ufffd') > -1) { try { t = new TextDecoder('windows-1257').decode(buf); } catch (e) { /* keep utf-8 */ } }
+    return t;
+  }
+
+  $('import-file').addEventListener('change', function () {
+    var file = this.files && this.files[0]; if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast('This file is too big for a statement'); return; }
+    file.arrayBuffer().then(function (buf) {
+      var parsed = SS.parseStatement(decode(buf));
+      if (!parsed) { toast("Couldn't read this file. Try a CSV from your internet bank"); return; }
+      if (parsed.format === 'pdf') { toast("PDF isn't supported yet. Download a CSV from your internet bank"); return; }
+      found = SS.findRegular(parsed.transactions, state.items, L.todayISO(), L.addMonths);
+      renderImport(parsed.transactions.length);
+      showDialog('sheet-import');
+    }, function () { toast("Couldn't open this file"); });
+  });
+
+  function renderImport(txCount) {
+    var list = $('import-list'); list.textContent = '';
+    $('import-sheet-h').textContent = found.length ? 'Found ' + plural(found.length, 'regular payment', 'regular payments') : 'Nothing regular found';
+    $('import-lead').textContent = found.length
+      ? 'Untick what you don\'t want. Check the dates, they are a guess from the statement.'
+      : (txCount ? 'A statement for at least 3 months works best.' : 'No payments in this file. Is it the right statement?');
+    $('import-add').hidden = !found.length;
+    found.forEach(function (f, i) {
+      var li = el('li', 'import-row');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.id = 'imp-' + i; cb.dataset.i = i;
+      var lab = el('label', 'import-main'); lab.htmlFor = cb.id;
+      var top = el('span', 'import-top');
+      top.appendChild(el('span', 'import-name', f.name));
+      top.appendChild(el('span', 'import-amt', eur.format(f.amount)));
+      lab.appendChild(top);
+      var d = f.nextDate, when = (+d.slice(8, 10)) + ' ' + MONTHS_S[+d.slice(5, 7) - 1];
+      lab.appendChild(el('span', 'import-meta', (f.type === 'loan' ? 'Loan' : f.period === 'year' ? 'Yearly' : 'Monthly') +
+        ', next ' + when + (f.auto ? ', paid automatically' : '')));
+      li.appendChild(cb); li.appendChild(lab);
+      if (f.type === 'loan') {
+        var wrap = el('div', 'import-count');
+        var l2 = el('label', '', 'Payments left'); l2.htmlFor = 'imp-n-' + i;
+        var n = document.createElement('input'); n.type = 'number'; n.inputMode = 'numeric'; n.min = '1'; n.id = 'imp-n-' + i; n.placeholder = 'e.g. 6';
+        wrap.appendChild(l2); wrap.appendChild(n); wrap.appendChild(el('p', 'err', ''));
+        li.appendChild(wrap);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function addImported() {
+    var today = L.todayISO(), add = [], bad = false;
+    found.forEach(function (f, i) {
+      if (!$('imp-' + i).checked) return;
+      var res;
+      if (f.type === 'loan') {
+        var n = $('imp-n-' + i), err = n.parentNode.querySelector('.err');
+        res = L.validateLoan({ name: f.name, amount: String(f.amount), firstDate: f.nextDate, mode: 'count', count: n.value, auto: f.auto }, today);
+        err.textContent = res.ok ? '' : 'How many payments are left?';
+        if (!res.ok) { bad = true; return; }
+      } else {
+        res = L.validateSubscription({ name: f.name, amount: String(f.amount), period: f.period, nextDate: f.nextDate, auto: f.auto }, today);
+        if (!res.ok) return;
+      }
+      res.value.id = newId(); add.push(res.value);
+    });
+    if (bad) return;
+    if (!add.length) { hideDialog('sheet-import'); return; }
+    if (!commit(function () { state.items = state.items.concat(add); })) return;
+    setTip('imported', true);
+    hideDialog('sheet-import');
+    happyUntil = Date.now() + 3500;
+    renderAll(); setTimeout(renderAll, 3600);
+    toast('Added ' + plural(add.length, 'payment', 'payments'));
+  }
+
   // ---- Toast (with optional Undo) and buttons --------------------------------
 
   var toastTimer = null, toastUndo = null;
@@ -851,6 +937,10 @@
       if (direct) openSheet(direct, null); else openPicker();
     }
     else if (b.dataset.action === 'close-add') closePicker();
+    else if (b.dataset.action === 'import') openImport();
+    else if (b.dataset.action === 'import-no') { setTip('importNo', true); renderAll(); }
+    else if (b.dataset.action === 'close-import') hideDialog('sheet-import');
+    else if (b.dataset.action === 'import-add') addImported();
     else if (b.dataset.pick) { closePicker(); openSheet(b.dataset.pick, null); }
     else if (b.dataset.action === 'delete') onDelete();
     else if (b.dataset.action === 'tip-pay') { setTip('pay', true); renderAll(); }
@@ -861,7 +951,7 @@
         .catch(function (e) { if (e && e.message === 'denied') toast('Notifications are off, so no reminders'); })
         .then(function () { renderAll(); });
     }
-    else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); location.hash = ''; toast('Tips will show again'); }
+    else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); setTip('importNo', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-on') turnOn();

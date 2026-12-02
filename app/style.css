@@ -486,3 +486,29 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .pick-title { font-size: 17px; font-weight: 700; }
 .pick-sub { font-size: 14px; color: var(--muted); }
 .pick .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Bank statement import */
+.import-banner { position: relative; display: flex; gap: 16px; align-items: center; margin-top: 34px; padding: 18px 18px 18px 16px; border-radius: 24px; }
+.import-art { flex: none; width: 84px; height: auto; }
+.import-banner h2, .guide-import h2 { margin: 0 0 4px; padding-right: 22px; font-size: 17px; font-weight: 700; color: var(--head); }
+.import-banner p, .guide-import p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.import-btn { margin-top: 12px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.import-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.import-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.guide-import { display: flex; gap: 16px; align-items: center; margin-top: 34px; padding: 18px 16px; border-radius: 22px; }
+.guide-import + .guide-sec { margin-top: 14px; }
+.import-lead { margin: 0 0 6px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.import-list { list-style: none; margin: 0; padding: 0; max-height: 52vh; overflow: auto; }
+.import-row { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; padding: 12px 2px; }
+.import-row + .import-row { border-top: 1px solid rgba(40, 30, 100, .08); }
+.import-row input[type="checkbox"] { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.import-main { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.import-top { display: flex; justify-content: space-between; gap: 10px; }
+.import-name { font-weight: 600; overflow-wrap: anywhere; }
+.import-amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.import-meta { font-size: 13px; color: var(--muted); }
+.import-count { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
+.import-count label { font-size: 13px; font-weight: 600; color: var(--head); }
+.import-count input { width: 90px; height: 40px; padding: 0 12px; border: 1.5px solid #dcd8ea; border-radius: 12px; font: inherit; background: #fff; }
+.import-count .err { width: 100%; margin: 0; }
+#sheet-import .primary { margin-top: 14px; }

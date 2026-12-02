@@ -30,6 +30,60 @@ function sub(name, amount, period, nextDate) {
   eq('notify: paid overdue is gone', L.notificationText([gym], paidGym, T).kind, 'test');
 })();
 
+// --- Bank statements (made-up data)
+(function () {
+  var S = require('./app/statement.js');
+  var T = '2026-12-03';
+  var swed = [
+    '"Kliendi konto";"Reatüüp";"Kuupäev";"Saaja/Maksja";"Selgitus";"Summa";"Valuuta";"Deebet/Kreedit";"Arhiveerimistunnus";"Tehingu tüüp";"Viitenumber";"Dokumendi number"',
+    '"EE001";"10";"01.09.2026";"";"Algsaldo";"500,00";"EUR";"K";"";"AS";"";""',
+    '"EE001";"20";"12.09.2026";"";"\'NETFLIX.COM\' 12.09.26 Amsterdam";"12,99";"EUR";"D";"1";"K";"";""',
+    '"EE001";"20";"12.10.2026";"";"\'NETFLIX.COM\' 12.10.26 Amsterdam";"12,99";"EUR";"D";"2";"K";"";""',
+    '"EE001";"20";"12.11.2026";"";"\'NETFLIX.COM\' 12.11.26 Amsterdam";"12,99";"EUR";"D";"3";"K";"";""',
+    '"EE001";"20";"08.09.2026";"ESTO AS";"Otsekorraldus leping 123";"63,30";"EUR";"D";"4";"MK";"";""',
+    '"EE001";"20";"08.10.2026";"ESTO AS";"Otsekorraldus leping 123";"63,30";"EUR";"D";"5";"MK";"";""',
+    '"EE001";"20";"09.11.2026";"ESTO AS";"Otsekorraldus leping 123";"63,30";"EUR";"D";"6";"MK";"";""',
+    '"EE001";"20";"05.09.2026";"RIMI EESTI FOOD AS";"Toit";"23,10";"EUR";"D";"7";"K";"";""',
+    '"EE001";"20";"19.10.2026";"RIMI EESTI FOOD AS";"Toit";"81,45";"EUR";"D";"8";"K";"";""',
+    '"EE001";"20";"21.11.2026";"RIMI EESTI FOOD AS";"Toit";"9,99";"EUR";"D";"9";"K";"";""',
+    '"EE001";"20";"25.09.2026";"TÖÖANDJA OÜ";"Palk";"1500,00";"EUR";"K";"10";"MK";"";""',
+    '"EE001";"20";"25.10.2026";"TÖÖANDJA OÜ";"Palk";"1500,00";"EUR";"K";"11";"MK";"";""',
+    '"EE001";"86";"30.11.2026";"";"Lõppsaldo";"900,00";"EUR";"K";"";"LS";"";""'
+  ].join('\r\n');
+  var p = S.parseStatement(swed);
+  eq('statement: swedbank csv read', [p.format, p.transactions.length], ['csv', 11]);
+  var f = S.findRegular(p.transactions, [], T, L.addMonths);
+  eq('statement: finds netflix and esto, not groceries or salary', f.map(function (x) { return x.name; }), ['Esto', 'Netflix']);
+  var esto = f[0], net = f[1];
+  eq('statement: esto is a loan, direct debit means auto', [esto.type, esto.auto, esto.amount, esto.nextDate], ['loan', true, 63.3, '2026-12-09']);
+  eq('statement: card subscription is automatic', net.auto, true);
+  eq('statement: netflix monthly subscription', [net.type, net.period, net.amount, net.nextDate], ['subscription', 'month', 12.99, '2026-12-12']);
+  eq('statement: skips what is already in Summa', S.findRegular(p.transactions, [{ name: 'Netflix' }], T, L.addMonths).length, 1);
+
+  var lhv = [
+    'Customer account no,Document no,Date,Sender/receiver account,Sender/receiver name,Sender bank code,Empty,Debit/Credit (D/C),Amount,Reference number,Archiving code,Description,Fee,Currency',
+    'EE002,1,2026-08-03,EE99,Spotify AB,,,D,-10.99,,a,Spotify Premium,0,EUR',
+    'EE002,2,2026-09-03,EE99,Spotify AB,,,D,-10.99,,b,Spotify Premium,0,EUR',
+    'EE002,3,2026-10-03,EE99,Spotify AB,,,D,-11.99,,c,Spotify Premium,0,EUR',
+    'EE002,4,2026-11-03,EE99,Spotify AB,,,D,-11.99,,d,Spotify Premium,0,EUR'
+  ].join('\n');
+  var q = S.findRegular(S.parseStatement(lhv).transactions, [], T, L.addMonths);
+  eq('statement: lhv csv, price rise still counts', [q.length, q[0] && q[0].name, q[0] && q[0].amount, q[0] && q[0].nextDate], [1, 'Spotify', 11.99, '2026-12-03']);
+
+  var camt = '<?xml version="1.0"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>' +
+    ['2026-09-20', '2026-10-20', '2026-11-20'].map(function (d) {
+      return '<Ntry><Amt Ccy="EUR">25.00</Amt><CdtDbtInd>DBIT</CdtDbtInd><BookgDt><Dt>' + d + '</Dt></BookgDt>' +
+        '<NtryDtls><TxDtls><RltdPties><Cdtr><Nm>Telia Eesti AS</Nm></Cdtr></RltdPties><RmtInf><Ustrd>Arve</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>';
+    }).join('') + '</Stmt></BkToCstmrStmt></Document>';
+  var c = S.parseStatement(camt);
+  var cf = S.findRegular(c.transactions, [], T, L.addMonths);
+  eq('statement: camt.053', [c.format, cf.length, cf[0] && cf[0].name, cf[0] && cf[0].nextDate], ['camt.053', 1, 'Telia Eesti', '2026-12-20']);
+  eq('statement: a bill paid by transfer is not automatic', cf[0] && cf[0].auto, false);
+  eq('statement: pdf is recognised, not read', S.parseStatement('%PDF-1.7 ...').format, 'pdf');
+  eq('statement: random text is not a statement', S.parseStatement('hello\nworld'), null);
+  eq('statement: amounts', [S.parseNumber('1 234,56'), S.parseNumber('1,234.56'), S.parseNumber('-12.99')], [1234.56, 1234.56, -12.99]);
+})();
+
 // --- Amounts
 eq('amount: comma decimal', L.parseAmount('9,99').value, 9.99);
 eq('amount: dot decimal', L.parseAmount('9.99').value, 9.99);
