@@ -426,21 +426,17 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .info-link { font-size: 13px; font-weight: 600; color: var(--accent-ink); margin-top: 2px; }
 .info-row .chev { flex: none; color: var(--muted); stroke-width: 2; }
 
-/* Guide card: a pale take on the pearl orb at the top of the screen */
+/* Guide card: solid violet, the one bright spot at the bottom of home */
 .pearl-card {
   display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 10px; padding: 16px 16px 16px 18px;
-  border: 1px solid rgba(255, 255, 255, .85); border-radius: 22px; font: inherit; text-align: left; cursor: pointer;
-  background:
-    radial-gradient(160px 110px at 100% 0%, rgba(160, 235, 215, .34), transparent 70%),
-    radial-gradient(180px 120px at 0% 100%, rgba(255, 190, 215, .34), transparent 70%),
-    radial-gradient(140px 100px at 100% 100%, rgba(170, 155, 250, .2), transparent 70%),
-    rgba(255, 255, 255, .78);
-  box-shadow: 0 10px 24px rgba(143, 124, 247, .07), 0 0 0 1px rgba(40, 30, 100, .05);
+  border: 0; border-radius: 22px; font: inherit; text-align: left; cursor: pointer;
+  background: var(--accent); box-shadow: 0 10px 24px rgba(59, 47, 181, .22);
 }
-.pearl-card .info-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-.pearl-card .info-title { font-size: 16px; font-weight: 700; color: #2b2650; }
-.pearl-card .info-sub { font-size: 14px; color: #4f4870; }
-.pearl-card .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pearl-card:active { transform: scale(.99); }
+.pearl-card .info-icon { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--accent); }
+.pearl-card .info-title { font-size: 16px; font-weight: 700; color: #fff; }
+.pearl-card .info-sub { font-size: 14px; color: #d9d4ff; }
+.pearl-card .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Push test (temporary) */
 .push-test h2 { margin-bottom: 6px; }
