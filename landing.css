@@ -107,7 +107,6 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .desk h3 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
 .desk p { margin: 0; }
 .qr { flex: none; width: 116px; height: 116px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
-#addr { color: var(--ink); overflow-wrap: anywhere; }
 .try { display: inline-flex; align-items: center; min-height: 42px; margin-top: 14px; padding: 0 18px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: #2f2596; font-weight: 700; font-size: 15px; text-decoration: none; }
 .try:hover { border-color: #b9b0e6; }
 .desk .small-print { margin-top: 8px; }

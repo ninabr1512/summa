@@ -25,8 +25,6 @@
     $('way-desktop').hidden = true;
   }
 
-  // On a computer: show the address to open on the phone.
-  $('addr').textContent = location.host + location.pathname.replace(/index\.html$/, '');
 
   // In-app browsers can't add to the home screen.
   var inApp = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook'
