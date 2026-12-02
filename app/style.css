@@ -386,7 +386,11 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
 
 /* Two-line toast */
-.toast-body { display: flex; flex-direction: column; }
+.toast-body { display: flex; flex-direction: column; min-width: 0; }
+/* Long names wrap inside the screen instead of pushing the toast past its edges */
+.toast { white-space: normal; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
+#toast-text { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.toast-undo { flex: none; }
 #toast-sub { font-size: 13px; font-weight: 500; color: var(--muted); }
 .toast.two { border-radius: 20px; }
 
@@ -442,3 +446,5 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-test h2 { margin-bottom: 6px; }
 .push-p { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .push-sub { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1.5px solid #dcd8ea; border-radius: 14px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: #fff; resize: none; }
+.push-diag { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.push-diag b { color: var(--ink); font-weight: 600; }

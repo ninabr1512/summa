@@ -3,7 +3,7 @@
  * Network first, so a new version shows up as soon as you're online (Safari kept old files before);
  * the cache is only the fallback when offline. Change VERSION with every release.
  */
-var VERSION = 'summa-0.8.7';
+var VERSION = 'summa-0.8.8';
 var FILES = ['./', 'index.html', 'style.css', 'logic.js', 'pet.js', 'app.js', 'logo.png',
              'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2',
              'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
@@ -47,8 +47,19 @@ function textFromData() {
     .catch(function () { return { title: '\ud83e\uddea Test', body: 'Nothing is due or late today' }; });
 }
 
+function countDue(d) {
+  var L = self.SummaLogic, today = L.todayISO(), items = d.items || [], paid = d.paid || [];
+  var manual = items.filter(function (it) { return !L.isAuto(it); });
+  return L.overdue(items, paid, today).length + L.openPayments(manual, paid, today, today).length;
+}
+
 self.addEventListener('push', function (e) {
   e.waitUntil(textFromData().then(function (n) {
+    // Keep the icon badge in step too, where the worker is allowed to set it.
+    caches.open('summa-data').then(function (c) { return c.match('state.json'); })
+      .then(function (r) { return r ? r.json() : null; })
+      .then(function (d) { if (d && self.navigator && self.navigator.setAppBadge) { var k = countDue(d); return k ? self.navigator.setAppBadge(k) : self.navigator.clearAppBadge(); } })
+      .catch(function () {});
     return self.registration.showNotification(n.title, {
       body: n.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'summa-' + n.kind
     });

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.7';
+  var APP_VERSION = '0.8.8';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -194,7 +194,10 @@
     if (v) tips[k] = true; else delete tips[k];
     try { localStorage.setItem(TIPS_KEY, JSON.stringify(tips)); } catch (e) { /* storage full or blocked */ }
   }
+  // iPhone always shows a number on the icon (it has no plain dot), so one overdue payment shows 1.
+  var lastBadge = null;
   function updateBadge(n) {
+    lastBadge = n;
     try {
       if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {});
       else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
@@ -721,6 +724,19 @@
   var VAPID_PUBLIC = 'BC8SMeYPBSvpXFnEPmy6WKHEQ--7gcH4cEM8-qCrpGit5YgiaTLxeEFPBLgHGckeFrI2gW-HMQOJwDMkNVg4Plc';
 
   function pushStatus(t) { $('push-status').textContent = t; }
+  function renderPushDiag() {
+    var box = $('push-diag'); if (!box) return;
+    var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var rows = [
+      ['App version', 'v' + APP_VERSION],
+      ['Opened from home screen', standalone ? 'yes' : 'no'],
+      ['Notifications', 'Notification' in window ? Notification.permission : 'not available here'],
+      ['Icon badge', navigator.setAppBadge ? 'supported, now ' + (lastBadge || 0) : 'not available here'],
+      ['Background worker', 'serviceWorker' in navigator && navigator.serviceWorker.controller ? 'running' : 'not running']
+    ];
+    box.textContent = '';
+    rows.forEach(function (r) { var li = el('li', '', r[0] + ': '); li.appendChild(el('b', '', r[1])); box.appendChild(li); });
+  }
   function swReady() {
     if (!('serviceWorker' in navigator)) return Promise.reject(new Error('no-sw'));
     return navigator.serviceWorker.ready;
@@ -740,7 +756,7 @@
     askPermission().then(swReady).then(function (reg) {
       var n = L.notificationText(state.items, state.paid, L.todayISO());
       return reg.showNotification(n.title, { body: n.body, icon: 'icon-192.png', tag: 'summa-local' });
-    }).then(function () { pushStatus('Sent. If nothing showed up, lock the phone and try again.'); }, explain);
+    }).then(function () { pushStatus('Sent. If nothing showed up, lock the phone and try again.'); renderPushDiag(); }, explain);
   }
   function b64ToBytes(s) {
     var pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
@@ -758,6 +774,7 @@
       $('push-sub').value = JSON.stringify(sub);
       $('push-sub-box').hidden = false;
       pushStatus('Done. Copy this and add it to GitHub as described.');
+      renderPushDiag();
       renderAll();
     }, explain);
   }
@@ -819,7 +836,7 @@
       } catch (err) { renderAll(); }
     }
     else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); location.hash = ''; toast('Tips will show again'); }
-    else if (b.dataset.action === 'settings') location.hash = 'settings';
+    else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-subscribe') pushSubscribe();
     else if (b.dataset.action === 'push-copy') {
@@ -837,7 +854,7 @@
     if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) clearedNow = false;
     renderAll();
   });
-  window.addEventListener('hashchange', showView);
+  window.addEventListener('hashchange', function () { showView(); if (currentView() === 'settings') renderPushDiag(); });
 
   document.querySelectorAll('.version').forEach(function (v) { v.textContent = 'v' + APP_VERSION; });
   mirrorForPush();
@@ -846,6 +863,11 @@
 
   // Offline support. Skipped where service workers aren't allowed (e.g. the Claude preview).
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) { /* not allowed here */ }
+    try {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // Check for a newer worker each time the app comes back, so push handling stays current.
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+      }).catch(function () {});
+    } catch (e) { /* not allowed here */ }
   }
 })();
