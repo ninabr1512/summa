@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.7.7">
+<link rel="stylesheet" href="style.css?v=0.7.8">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -27,9 +27,18 @@
 <main id="home">
   <section class="hero glass" aria-labelledby="month-label">
     <div class="orb" aria-hidden="true"></div>
-    <p id="month-label" class="label">Still due in <span id="month-name">this month</span></p>
-    <p class="big"><span id="total-int">€0</span><span id="total-cents" class="cents">.00</span></p>
-    <p id="total-sub" class="sub">No payments yet</p>
+    <div id="totals" class="totals">
+      <div id="late-stat" class="stat late" hidden>
+        <p class="label">Overdue</p>
+        <p class="big"><span id="late-int">€0</span><span id="late-cents" class="cents">.00</span></p>
+        <p id="late-sub" class="sub"></p>
+      </div>
+      <div class="stat">
+        <p id="month-label" class="label"><span class="lbl-full">Still due</span><span class="lbl-short">Due</span> in <span id="month-name">this month</span></p>
+        <p class="big"><span id="total-int">€0</span><span id="total-cents" class="cents">.00</span></p>
+        <p id="total-sub" class="sub">No payments yet</p>
+      </div>
+    </div>
   </section>
 
   <section class="pet-row" aria-label="Your Summa pup">
@@ -302,8 +311,8 @@
 
 <div id="toast" class="toast glass" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-undo" type="button" class="toast-undo" hidden>Undo</button></div>
 
-<script src="logic.js?v=0.7.7"></script>
-<script src="pet.js?v=0.7.7"></script>
-<script src="app.js?v=0.7.7"></script>
+<script src="logic.js?v=0.7.8"></script>
+<script src="pet.js?v=0.7.8"></script>
+<script src="app.js?v=0.7.8"></script>
 </body>
 </html>

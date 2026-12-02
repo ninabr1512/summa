@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.7.7';
+  var APP_VERSION = '0.7.8';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -173,19 +173,30 @@
 
   // ---- Home --------------------------------------------------------------
 
+  function setMoney(prefix, sum) {
+    var parts = eur.format(sum).split('.');
+    $(prefix + '-int').textContent = parts[0];
+    $(prefix + '-cents').textContent = '.' + (parts[1] || '00');
+  }
+
   function renderHome(today) {
     var items = state.items, paid = state.paid;
 
     $('month-name').textContent = dateFromISO(today).toLocaleString('en-GB', { month: 'long' });
     var m = L.monthSummary(items, today, paid);
     var late = L.overdue(items, paid, today);
-    var lateSum = late.reduce(function (s, o) { return s + o.amount; }, 0);
-    var parts = eur.format(m.total).split('.');
-    $('total-int').textContent = parts[0];
-    $('total-cents').textContent = '.' + (parts[1] || '00');
+    var lateSum = Math.round(late.reduce(function (s, o) { return s + o.amount; }, 0) * 100) / 100;
+    var split = late.length > 0;
+    setMoney('total', m.total);
+    setMoney('late', lateSum);
+    $('late-stat').hidden = !split;
+    $('totals').classList.toggle('split', split);
+    // Long sums get a smaller size so two numbers still fit side by side.
+    $('totals').classList.toggle('long', split && (eur.format(m.total).length > 7 || eur.format(lateSum).length > 7));
+    $('late-sub').textContent = plural(late.length, 'payment', 'payments');
     $('total-sub').textContent = !items.length ? 'No payments yet'
-      : (m.count === 0 ? 'Nothing else due this month' : plural(m.count, 'payment', 'payments') + ' left this month') +
-        (late.length ? ', plus ' + eur.format(Math.round(lateSum * 100) / 100) + ' overdue' : '');
+      : m.count === 0 ? (split ? 'Nothing else' : 'Nothing else due this month')
+      : plural(m.count, 'payment', 'payments') + (split ? ' left' : ' left this month');
 
     var up = L.upcoming(items, today, 30, paid);
     var list = $('up-list');

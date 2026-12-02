@@ -78,6 +78,22 @@ body {
 .big { margin: 2px 0 0; font-size: 46px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .cents { font-size: 30px; color: var(--muted); font-weight: 700; }
 .sub { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+/* Overdue and still due side by side; overdue gets the tinted panel and red figure. */
+.totals.split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.split .stat { padding: 12px 6px 13px; border-radius: 18px; }
+.split .label { font-size: 14px; }
+.lbl-short, .split .lbl-full { display: none; }
+.split .lbl-short { display: inline; }
+.split .big { font-size: 34px; }
+.split .cents { font-size: 22px; }
+.split.long .big { font-size: 27px; }
+.split.long .cents { font-size: 18px; }
+.split .sub { margin-top: 4px; font-size: 14px; }
+.stat.late { background: rgba(179, 38, 63, .09); box-shadow: inset 0 0 0 1px rgba(179, 38, 63, .14); }
+.late .label { color: #b3263f; font-weight: 700; }
+.late .big, .late .cents { color: #b3263f; }
+.late .cents { opacity: .75; }
+.late .sub { color: #8f2a3d; }
 
 /* Pup + speech bubble */
 .pet-row { display: flex; align-items: flex-end; gap: 6px; margin: 20px 0 0; }
