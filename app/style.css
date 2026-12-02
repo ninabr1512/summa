@@ -461,7 +461,8 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
     #efeaf8;
   box-shadow: inset -5px -8px 14px rgba(124, 102, 240, .22), inset 5px 6px 12px rgba(255, 255, 255, .9), 0 10px 22px rgba(124, 102, 240, .28);
 }
-.fab svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+/* The plus is drawn like the mm in the logo: thick, square-ended strokes in the same see-through blue violet */
+.fab svg { width: 26px; height: 26px; fill: #0d00a1; fill-opacity: .82; stroke: none; }
 .fab:active { transform: scale(.95); }
 
 /* Add picker */
