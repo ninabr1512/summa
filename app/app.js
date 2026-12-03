@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.37';
+  var APP_VERSION = '0.9.38';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -436,6 +436,7 @@
   function showView() {
     var v = currentView();
     VIEWS.forEach(function (k) { $(k).hidden = k !== v; });
+    document.querySelector('header.top').hidden = v !== 'home';   // the logo bar only on Home, other screens save the space
     document.querySelectorAll('.tab[data-view]').forEach(function (t) {
       var on = t.dataset.view === v;
       t.classList.toggle('on', on);
