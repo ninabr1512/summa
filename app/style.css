@@ -561,12 +561,11 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .import-count .err { width: 100%; margin: 0; }
 #sheet-import .primary { margin-top: 14px; }
 
-/* Payment rows aligned to the top (3 Dec): the icon centre, the first line of the name,
-   the amount and the Pay button share one line; the meta text goes below the name. */
+/* Payment rows aligned to one top edge (3 Dec): the icon, the name, the amount and the Pay button
+   start on the same line; the meta text goes below the name. */
 .pay-row { align-items: flex-start; }
 .pay { align-items: start; }
 .pay-name { line-height: 22px; }
-.pay-text { padding-top: 8px; }                   /* (38px icon − 22px line) / 2 */
-.pay-amt { line-height: 22px; padding-top: 8px; }
-.pay-row .pay-btn, .pay-row .undo-btn { margin-top: 11px; }   /* 10px row padding + (38 − 36) / 2 */
-.pay-row .auto-tag { margin-top: 17px; }
+.pay-amt { line-height: 22px; }
+.pay-row .pay-btn, .pay-row .undo-btn, .pay-row .auto-tag { margin-top: 10px; }   /* = the row's top padding */
+.pay .tile-icon { margin-top: 0; }
