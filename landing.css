@@ -109,6 +109,7 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .install .sub { margin: 10px 0 0; color: var(--muted); max-width: 30em; }
 .desk { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--edge); }
 .desk { display: flex; gap: 22px; align-items: flex-start; }
+.desk[hidden] { display: none; }   /* the flex above would otherwise override hidden */
 .desk h3 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
 .desk p { margin: 0; }
 .qr { flex: none; width: 116px; height: 116px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
@@ -125,7 +126,7 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .way ol { margin: 0; padding-left: 22px; }
 .way li { margin: 0 0 10px; }
 .way li:last-child { margin-bottom: 0; }
-.key { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); vertical-align: -8px; }
+.key { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); vertical-align: -6px; margin: -4px 0; }
 .key svg { width: 17px; height: 17px; }
 .small-print { font-size: 14px; color: var(--muted); }
 @media (min-width: 860px) {
@@ -154,4 +155,24 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 /* A phone never needs the computer note, even when the browser hides what it is */
 @media (max-width: 700px) and (pointer: coarse) {
   #way-desktop { display: none; }
+}
+
+/* Phones: spacing by proximity. Tight inside a group, clearly larger between groups.
+   Text group: tag 12, title 12, lead 22, buttons. Then the pup 32, the phone 48, features 56, install 56. */
+@media (max-width: 859px) {
+  .top { padding: 16px 0 4px; }
+  .inapp { margin-top: 12px; }
+  .hero { gap: 48px; padding: 28px 0 0; }
+  .tag { margin-bottom: 12px; }
+  h1 { font-size: clamp(34px, 9.5vw, 44px); }
+  .lead { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+  .cta { margin-top: 22px; gap: 10px; }
+  .cta .pill { flex: 1 1 0; justify-content: center; padding: 0 16px; }
+  .pup-row { margin-top: 32px; gap: 12px; }
+  #pup { width: 96px; }
+  .bubble { margin-bottom: 26px; font-size: 14px; }
+  .phone { margin: 0 auto; }
+  .features { padding: 56px 0 0; gap: 28px; }
+  .install { margin: 56px 0 0; }
+  .foot { margin-top: 32px; }
 }
