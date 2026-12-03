@@ -3,6 +3,8 @@
  * The send function checks on the server that the signed-in email is the admin's.
  */
 (function () {
+  // One admin for both sites: it lives on yoursumma.app and switches between production and dev inside.
+  if (location.hostname === 'ninabr1512.github.io') { location.replace('https://yoursumma.app/admin/' + location.hash); return; }
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var S = window.SUMMA_SERVER || {};
