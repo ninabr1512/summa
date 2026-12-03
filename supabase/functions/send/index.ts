@@ -1,8 +1,9 @@
-// Summa admin: send a notification to every phone registered on the same site as the admin page
-// (dev admin -> dev phones, prod admin -> prod phones).
-//   GET   returns { count } of registered phones
-//   POST  { mode: 'text', title, body }  everyone gets this text
-//         { mode: 'check' }              each phone shows its own overdue or due-today payments
+// Summa admin: send a notification to the phones of one site, prod or dev.
+// Each phone is stored with the site it subscribed from; the admin picks which site to send to.
+//   GET   returns { counts: { '<site>': n, ... } } for every allowed site
+//   POST  { target: '<site>', mode: 'text', title, body }  everyone on that site gets this text
+//         { target: '<site>', mode: 'check' }              each phone shows its own overdue or due-today payments
+//   A missing or unknown target means the site the admin page is open on.
 // Only the signed-in user whose email equals ADMIN_EMAIL may call it.
 // Deploy with "Verify JWT" turned OFF: this function checks the signed-in user itself.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -37,13 +38,18 @@ Deno.serve(async (req) => {
   if (!who?.user?.email || who.user.email.toLowerCase() !== admin) return json(req, { error: 'not_admin' }, 403);
 
   if (req.method === 'GET') {
-    const { count } = await db.from('push_subscriptions').select('id', { count: 'exact', head: true }).eq('origin', origin);
-    return json(req, { count: count ?? 0 });
+    const counts: Record<string, number> = {};
+    for (const site of ALLOWED) {
+      const { count } = await db.from('push_subscriptions').select('id', { count: 'exact', head: true }).eq('origin', site);
+      counts[site] = count ?? 0;
+    }
+    return json(req, { counts });
   }
   if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
 
   let body: any;
   try { body = await req.json(); } catch { return json(req, { error: 'bad_json' }, 400); }
+  const target = ALLOWED.includes(body?.target) ? body.target : origin;
   let payload: Record<string, string>;
   if (body?.mode === 'text') {
     const title = String(body.title ?? '').trim().slice(0, 80);
@@ -57,7 +63,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'mailto:' + admin,
     Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
 
-  const { data: subs, error } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('origin', origin);
+  const { data: subs, error } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('origin', target);
   if (error) return json(req, { error: 'read_failed' }, 500);
 
   let sent = 0, failed = 0;
@@ -73,5 +79,5 @@ Deno.serve(async (req) => {
     }
   }));
   if (gone.length) await db.from('push_subscriptions').delete().in('id', gone);
-  return json(req, { sent, failed, removed: gone.length });
+  return json(req, { target, sent, failed, removed: gone.length });
 });

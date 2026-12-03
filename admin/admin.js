@@ -62,12 +62,30 @@
     }).then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j }; }); });
   }
 
+  // ---- Where to send: prod or dev --------------------------------------------------
+  var SITE_NAME = { 'https://yoursumma.app': 'production', 'https://ninabr1512.github.io': 'dev' };
+  var here = location.origin in SITE_NAME ? location.origin : 'https://ninabr1512.github.io';
+  document.querySelector('input[name=target][value="' + here + '"]').checked = true;
+  function target() { return document.querySelector('input[name=target]:checked').value; }
+  function phones(n) { return n === 1 ? '1 phone' : n + ' phones'; }
+  function sendLabel() {
+    var n = counts[target()];
+    $('send').textContent = 'Send to ' + SITE_NAME[target()] + (typeof n === 'number' ? ', ' + phones(n) : '');
+  }
+  var counts = {};
+  document.querySelectorAll('input[name=target]').forEach(function (r) { r.addEventListener('change', sendLabel); });
+
   function loadCount() {
-    msg('count', 'Counting phones…');
+    msg('count', '');
     call('GET').then(function (r) {
       if (r.status === 401 || r.status === 403) { sessionStorage.removeItem(TOKEN_KEY); show('login'); msg('login-msg', 'Please sign in again', 'err'); return; }
-      var n = r.data.count || 0;
-      msg('count', n === 1 ? '1 phone gets notifications' : n + ' phones get notifications');
+      counts = r.data.counts || {};
+      if (!r.data.counts) msg('count', 'Update the send function in Supabase to see both sites', 'err');
+      document.querySelectorAll('.n').forEach(function (el) {
+        var n = counts[el.dataset.site];
+        el.textContent = typeof n === 'number' ? phones(n) + ' with notifications on' : 'Not known yet';
+      });
+      sendLabel();
     }, function () { msg('count', 'No connection to the server', 'err'); });
   }
 
@@ -78,20 +96,20 @@
   var armed = false;
   $('send').addEventListener('click', function () {
     var mode = document.querySelector('input[name=mode]:checked').value;
-    var payload = { mode: mode };
+    var payload = { mode: mode, target: target() };
     if (mode === 'text') {
       payload.title = $('title').value.trim(); payload.body = $('body').value.trim();
       if (!payload.title) { msg('send-msg', 'Add a title', 'err'); return; }
     }
     // Two taps, so a stray click doesn't message everyone.
-    if (!armed) { armed = true; $('send').textContent = 'Tap again to send'; setTimeout(function () { armed = false; $('send').textContent = 'Send to all phones'; }, 4000); return; }
-    armed = false; $('send').textContent = 'Send to all phones'; $('send').disabled = true;
+    if (!armed) { armed = true; $('send').textContent = 'Tap again to send to ' + SITE_NAME[target()]; setTimeout(function () { armed = false; sendLabel(); }, 4000); return; }
+    armed = false; sendLabel(); $('send').disabled = true;
     msg('send-msg', 'Sending…');
     call('POST', payload).then(function (r) {
       $('send').disabled = false;
       if (r.status !== 200) { msg('send-msg', 'Not sent: ' + (r.data.error || r.status), 'err'); return; }
       var d = r.data;
-      msg('send-msg', 'Sent to ' + d.sent + (d.failed ? ', failed ' + d.failed : '') + (d.removed ? ', removed ' + d.removed + ' old' : ''), 'ok');
+      msg('send-msg', 'Sent to ' + d.sent + ' on ' + SITE_NAME[d.target || target()] + (d.failed ? ', failed ' + d.failed : '') + (d.removed ? ', removed ' + d.removed + ' old' : ''), 'ok');
       loadCount();
     }, function () { $('send').disabled = false; msg('send-msg', 'No connection to the server', 'err'); });
   });

@@ -28,3 +28,4 @@ legend { font-size: 14px; font-weight: 600; color: var(--head); margin-bottom: 6
 .choice b { color: var(--ink); }
 summary { cursor: pointer; font-weight: 700; color: var(--head); }
 details[open] summary { margin-bottom: 12px; }
+.choice .n { font-size: 13px; color: var(--accent-ink); font-weight: 600; }

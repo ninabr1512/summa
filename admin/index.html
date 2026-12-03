@@ -8,7 +8,7 @@
 <title>Summa admin</title>
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 <main>
@@ -33,7 +33,14 @@
       <h2>Send a notification</h2>
       <button id="logout" class="link" type="button">Sign out</button>
     </div>
-    <p id="count" class="msg">Counting phones…</p>
+    <fieldset>
+      <legend>Where to send</legend>
+      <label class="choice"><input type="radio" name="target" value="https://yoursumma.app">
+        <span><b>Production</b><br>yoursumma.app, real users<br><span class="n" data-site="https://yoursumma.app">Counting…</span></span></label>
+      <label class="choice"><input type="radio" name="target" value="https://ninabr1512.github.io">
+        <span><b>Dev</b><br>GitHub Pages, test phones<br><span class="n" data-site="https://ninabr1512.github.io">Counting…</span></span></label>
+    </fieldset>
+    <p id="count" class="msg" aria-live="polite"></p>
 
     <fieldset>
       <legend>What to send</legend>
@@ -50,7 +57,7 @@
       <textarea id="body" rows="3" maxlength="200" placeholder="Short and friendly"></textarea>
     </div>
 
-    <button id="send" class="primary" type="button">Send to all phones</button>
+    <button id="send" class="primary" type="button">Send</button>
     <p id="send-msg" class="msg" aria-live="polite"></p>
   </section>
 
@@ -68,6 +75,6 @@
 </main>
 <script src="../env.js?v=1"></script>
 <script src="../app/config.js?v=2"></script>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>
