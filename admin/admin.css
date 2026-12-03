@@ -2,7 +2,7 @@
 :root { --accent: #3b2fb5; --accent-ink: #2f2596; --soft: #e7e4f8; --ink: #1d1b22; --head: #36314d; --muted: #625c6e; --red: #b52c38; --green: #2f7a5b; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font: 16px/1.5 Manrope, system-ui, sans-serif; color: var(--ink);
-  background: radial-gradient(600px 400px at 0 0, #dcd3ff, transparent 70%), radial-gradient(500px 400px at 100% 100%, #ffe0eb, transparent 70%), #efedf6; }
+  background: radial-gradient(600px 400px at 0 0, rgba(220, 211, 255, .6), transparent 70%), radial-gradient(500px 400px at 100% 100%, rgba(255, 224, 235, .6), transparent 70%), #f6f5fa; }
 main { max-width: 520px; margin: 0 auto; padding: 40px 20px 60px; }
 h1 { margin: 0 0 24px; font-size: 28px; color: var(--head); }
 h2 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
