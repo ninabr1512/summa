@@ -623,3 +623,6 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .o-pup { width: 150px; height: 150px; }
 .o-pup svg { width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .o-pay, .o-toast { animation: none; } }
+/* On a wide screen the intro keeps the app's column width instead of stretching */
+.intro-track, .intro-foot { align-self: center; width: 100%; max-width: 520px; }
+.intro-skip { margin-right: max(12px, calc((100vw - 520px) / 2 + 12px)); }
