@@ -427,10 +427,10 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .settings-btn:focus-visible::before { box-shadow: 0 0 0 3px rgba(59, 47, 181, .45); }
 
 /* Tips: same voice as the pup's bubble (white, lavender edge, flat offset shadow) */
-.tip { position: relative; margin-top: 16px; padding: 14px 16px; background: #f2effd;   /* a faint tint, so the tip reads lighter than the payment card */ border: 2px solid #c9c2ea; border-radius: 20px; box-shadow: 4px 4px 0 #dcd7f3; }
+.tip { position: relative; margin-top: 16px; padding: 14px 16px; background: #f8f6ff;   /* a faint tint, so the tip reads lighter than the payment card */ border: 2px solid #c9c2ea; border-radius: 20px; box-shadow: 4px 4px 0 #dcd7f3; }
 .tip::before, .tip::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; }
 .tip::before { right: 30px; top: -14px; border-width: 0 11px 14px; border-color: transparent transparent #c9c2ea; }
-.tip::after { right: 33px; top: -9px; border-width: 0 8px 10px; border-color: transparent transparent #f2effd; }
+.tip::after { right: 33px; top: -9px; border-width: 0 8px 10px; border-color: transparent transparent #f8f6ff; }
 .tip h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--head); }
 .tip p { margin: 0; font-size: 14px; line-height: 1.45; }
 .tip-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
