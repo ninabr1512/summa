@@ -101,7 +101,7 @@ body {
 .late .sub { color: #902d36; }
 
 /* Pup + speech bubble */
-.pet-row { display: flex; align-items: flex-end; gap: 6px; margin: 20px 0 0; }
+.pet-row { display: flex; align-items: flex-end; gap: 6px; margin: 24px 0 0; }
 .pet { width: 138px; flex: none; }
 .pet-hello svg { animation: hop 1.6s ease-in-out 3; transform-origin: 50% 100%; }
 /* Head tilt: the head group turns around the neck (13 px rows x 6 = 84 user units down). */
@@ -132,7 +132,8 @@ body {
 
 /* Add tiles */
 /* Proximity: big gap between sections (34px), small gap from a heading to its own content (10px). */
-.section-h { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 34px 2px 10px; color: var(--head); }
+/* Rhythm: 40 between sections, 8 from a heading to its content, 24 between groups */
+.section-h { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 40px 2px 10px; color: var(--head); }
 .add-grid { display: grid; gap: 10px; }
 .add-tile {
   display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 14px;
@@ -225,8 +226,8 @@ body {
 .empty .primary { width: 100%; margin-top: 18px; }
 
 /* Coming up */
-.group-h { font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 18px 4px 8px; }
-.section-h + div > .group-h:first-child { margin-top: 4px; }
+.group-h { font-size: 13px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 24px 4px 8px; }
+.section-h + div > .group-h:first-child, .section-row + div > .group-h:first-child { margin-top: 0; }
 .pay-list { list-style: none; margin: 0; padding: 4px 14px; border-radius: 20px; }
 .pay {
   display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0;
@@ -477,7 +478,7 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-diag b { color: var(--ink); font-weight: 600; }
 
 /* Add: a dark blue pill next to Coming up; once it scrolls away, a round copy joins the tab bar */
-.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 34px 2px 10px; }
+.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 40px 2px 8px; }
 .section-row .section-h { margin: 0; }
 .head-add {
   display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px 0 12px;
@@ -508,7 +509,7 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .pick .chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Bank statement import */
-.import-banner { position: relative; display: flex; gap: 16px; align-items: center; margin-top: 34px; padding: 18px 18px 18px 16px; border-radius: 24px; }
+.import-banner { position: relative; display: flex; gap: 16px; align-items: center; margin-top: 40px; padding: 18px 18px 18px 16px; border-radius: 24px; }
 .import-art { flex: none; width: 84px; height: auto; }
 .import-banner h2, .guide-import h2 { margin: 0 0 4px; padding-right: 22px; font-size: 17px; font-weight: 700; color: var(--head); }
 .import-banner p, .guide-import p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
