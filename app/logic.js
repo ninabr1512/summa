@@ -403,20 +403,21 @@
 
   /** {title, body}: overdue first, then manual payments due today, otherwise a plain test line. */
   function notificationText(items, paid, today) {
+    // iOS glues "from <app name>" to the title, so the title stays short and the details go to the body.
     var late = overdue(items, paid, today);
     if (late.length === 1) {
-      return { kind: 'overdue', title: '\ud83d\ude1f Oops! ' + shortName(late[0].item.name) + ' is overdue',
-               body: eur(late[0].amount) + ' since ' + shortDay(late[0].date) };
+      return { kind: 'overdue', title: '\ud83d\ude1f Payment overdue',
+               body: shortName(late[0].item.name, 30) + ': ' + eur(late[0].amount) + ', overdue since ' + shortDay(late[0].date) };
     }
     if (late.length > 1) {
-      return { kind: 'overdue', title: '\ud83d\ude1f Oops! ' + late.length + ' payments are overdue', body: names(late) };
+      return { kind: 'overdue', title: '\ud83d\ude1f ' + late.length + ' payments overdue', body: names(late) + ', ' + eur(sum(late)) + ' in total' };
     }
     var due = openPayments(items.filter(function (it) { return !isAuto(it); }), paid, today, today);
     if (due.length === 1) {
-      return { kind: 'today', title: '\u23f0 Psst, ' + shortName(due[0].item.name) + ' is waiting', body: eur(due[0].amount) + ' due today' };
+      return { kind: 'today', title: '\u23f0 Payment due today', body: shortName(due[0].item.name, 30) + ': ' + eur(due[0].amount) + ' due today' };
     }
     if (due.length > 1) {
-      return { kind: 'today', title: '\u23f0 Psst, ' + due.length + ' payments are waiting', body: names(due) + ', ' + eur(sum(due)) + ' today' };
+      return { kind: 'today', title: '\u23f0 ' + due.length + ' payments due today', body: names(due) + ', ' + eur(sum(due)) + ' in total' };
     }
     return { kind: 'test', title: '\ud83e\uddea Test', body: 'Nothing is due or late today' };
   }
