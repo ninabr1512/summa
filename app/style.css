@@ -126,7 +126,7 @@ body {
 .hero .late .big, .hero .late .cents { color: #ffb3b8; }
 
 /* Pup + speech bubble */
-.pet-row { display: flex; align-items: center; gap: 6px; margin: 24px 0 0; }
+.pet-row { display: flex; align-items: center; gap: 6px; margin: 21px 0 0; }
 .pet { width: 138px; flex: none; }
 .pet-hello svg { animation: hop 1.6s ease-in-out 3; transform-origin: 50% 100%; }
 /* Head tilt: the head group turns around the neck (13 px rows x 6 = 84 user units down). */
