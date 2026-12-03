@@ -2,7 +2,7 @@
   VOICE   calm, friendly, a little playful (the pixel pup), never pushy
   IDEA    the app's own home screen: same glass cards, same pup, same Ink violet
   PICTURE a phone showing the real app, the pup saying hi
-  COLOUR  #f6f5fa ground with soft lavender / pink / mint light, Ink violet #3b2fb5 accent
+  COLOUR  #f9f8fc ground with soft lavender / pink / mint light, Ink violet #3b2fb5 accent
   TYPE    Manrope (served with the app), four sizes
 */
 @font-face { font-family: 'Manrope'; font-style: normal; font-display: swap; font-weight: 200 800;
@@ -22,13 +22,13 @@
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 20px; }
 body {
-  margin: 0; background: #f6f5fa; color: var(--ink); overflow-x: clip;
+  margin: 0; background: #f9f8fc; color: var(--ink); overflow-x: clip;
   font: 16px/1.55 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   padding: env(safe-area-inset-top) max(5vw, 18px) env(safe-area-inset-bottom);
   -webkit-text-size-adjust: 100%;
 }
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; }
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .38; }
 .b1 { width: 420px; height: 420px; background: #dcd3ff; top: -120px; left: -100px; }
 .b2 { width: 380px; height: 380px; background: #ffe0eb; top: 30%; right: -140px; }
 .b3 { width: 400px; height: 400px; background: #d5f4e9; bottom: -120px; left: 10%; }
