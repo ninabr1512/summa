@@ -100,6 +100,15 @@ body {
 .late .cents { opacity: .75; }
 .late .sub { color: #902d36; }
 
+/* Dark main card (trial, 3 Dec): solid deep brand ink, white text, soft pink for overdue */
+.hero.glass { background: #241c70; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: 0 14px 34px rgba(36, 28, 112, .28); }
+.hero .label, .hero .sub, .hero .late .label, .hero .late .sub { color: rgba(255, 255, 255, .78); }
+.hero .big { color: #fff; }
+.hero .cents { color: rgba(255, 255, 255, .72); }
+.hero .late .big, .hero .late .cents { color: #ffb3b8; }
+.hero .split .stat + .stat { border-left-color: rgba(255, 255, 255, .22); }
+.hero .coins { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .25)); }
+
 /* Pup + speech bubble */
 .pet-row { display: flex; align-items: center; gap: 6px; margin: 24px 0 0; }
 .pet { width: 138px; flex: none; }
