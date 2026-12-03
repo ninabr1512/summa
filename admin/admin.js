@@ -50,7 +50,15 @@
       method: 'POST', headers: { apikey: S.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email, create_user: false })
     }).then(function (r) {
-      msg('login-msg', r.ok ? 'Check your inbox and open the link on this device' : 'Could not send the link. Is this address added in Supabase?', r.ok ? 'ok' : 'err');
+      if (r.ok) { msg('login-msg', 'Check your inbox and open the link on this device', 'ok'); return; }
+      // Say why: Supabase limits sign-in emails per hour, and only an existing user can get a link.
+      r.json().catch(function () { return {}; }).then(function (j) {
+        var why = (j && (j.msg || j.error_description || j.message || j.error)) || '';
+        var text = r.status === 429 ? 'Too many sign-in emails for now. Supabase allows only a few per hour, try again later'
+          : /signup|not allowed|not found/i.test(why) ? 'This address isn\'t a user in Supabase (Authentication, Users)'
+          : 'Could not send the link (' + r.status + (why ? ': ' + why : '') + ')';
+        msg('login-msg', text, 'err');
+      });
     }, function () { msg('login-msg', 'No connection to the server', 'err'); });
   });
 
