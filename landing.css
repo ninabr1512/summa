@@ -68,7 +68,7 @@ main { max-width: 1120px; margin: 0 auto; }
   .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; }
   .hero-text { margin-top: -40px; }   /* sits a little above the phone's centre */
 }
-.tag { display: inline-block; margin: 0 0 14px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.tag { display: inline-block; margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
 h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; color: var(--head); text-wrap: balance; }
 .lead { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 34em; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
@@ -163,7 +163,7 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
   .top { padding: 16px 0 4px; }
   .inapp { margin-top: 12px; }
   .hero { gap: 48px; padding: 28px 0 0; }
-  .tag { margin-bottom: 12px; }
+  .tag { font-size: 12px; padding: 5px 11px; }
   h1 { font-size: clamp(34px, 9.5vw, 44px); }
   .lead { margin-top: 12px; font-size: 16px; line-height: 1.5; }
   .cta { margin-top: 22px; gap: 10px; }
