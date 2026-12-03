@@ -89,6 +89,11 @@
       n = q ? q[1] : t.details.split(/\s{2,}|\s\d{2}[./]\d{2}/)[0];
     }
     n = n.replace(/\*+/g, ' ').replace(/\b(www\.|\.com|\.ee|\.eu|\.net)\b/gi, ' ').replace(/(^|\s)(as|oü|ou|ltd|ab|gmbh|inc|llc|sia|uab)\.?(?=\s|$)/gi, ' ');
+    // Card rows add the place: 'ANTHROPIC CLAUDE SUB 94104 SAN FRANCISCO', 'SPOTIFY P1A2B3C4D5 STOCKHOLM', 'NETFLIX AMSTERDAM NL'
+    n = n.replace(/(\S)\s+\d{4,6}(\s.*)?$/, '$1');                        // postal code and the city after it
+    n = n.replace(/(\S)\s+(?=[A-Za-z]*\d)[A-Za-z0-9]{6,}(\s.*)?$/, '$1');   // reference codes like P1A2B3C4D5
+    n = n.replace(/\s+(US|USA|IE|GB|UK|NL|LU|SE|DE|FI|EE|LV|LT|FR|ES|CY|MT|DK|NO|PL|IT|BE|AT|CH)$/, '');  // country code (in capitals only)
+    n = n.replace(/\s+(sub|subs|subscr|subscription)\.?$/i, '');
     n = n.replace(/\s+\d[\d\s/-]*$/, '').replace(/\s+/g, ' ').trim();
     if (!n) return '';
     if (n === n.toUpperCase()) n = n.toLowerCase().replace(/(^|\s|-)(\S)/g, function (m, a, b) { return a + b.toUpperCase(); });

@@ -57,6 +57,11 @@ function sub(name, amount, period, nextDate) {
   var esto = f[0], net = f[1];
   eq('statement: esto is a loan, direct debit means auto', [esto.type, esto.auto, esto.amount, esto.nextDate], ['loan', true, 63.3, '2026-12-09']);
   eq('statement: card subscription is automatic', net.auto, true);
+  var pn = function (x) { return S.payeeName({ name: x, details: '' }); };
+  eq('payee: postal code and city cut', pn('ANTHROPIC CLAUDE SUB 94104 SAN FRANCISCO'), 'Anthropic Claude');
+  eq('payee: reference code and city cut', pn('SPOTIFY P1A2B3C4D5 STOCKHOLM'), 'Spotify');
+  eq('payee: country code cut', pn('Netflix.com Amsterdam NL'), 'Netflix Amsterdam');
+  eq('payee: plain names stay', [pn('Telia Eesti AS'), pn('ESTO'), pn('Google One'), pn('7-Eleven')], ['Telia Eesti', 'Esto', 'Google One', '7-Eleven']);
   eq('statement: netflix monthly subscription', [net.type, net.period, net.amount, net.nextDate], ['subscription', 'month', 12.99, '2026-12-12']);
   eq('statement: skips what is already in Summa', S.findRegular(p.transactions, [{ name: 'Netflix' }], T, L.addMonths).length, 1);
 
