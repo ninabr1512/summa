@@ -15,7 +15,7 @@
 :root {
   --ink: #1d1b22; --head: #36314d; --muted: #625c6e;
   --accent: #3b2fb5; --accent-ink: #2f2596; --accent-soft: #e7e4f8;
-  --glass: rgba(255, 255, 255, .8); --edge: rgba(40, 30, 100, .09);
+  --glass: rgba(255, 255, 255, .9); --edge: rgba(40, 30, 100, .09);
   --shadow: 0 12px 28px rgba(40, 30, 100, .13), 0 2px 6px rgba(40, 30, 100, .07);
   color-scheme: light;
 }
