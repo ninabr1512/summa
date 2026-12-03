@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.27">
+<link rel="stylesheet" href="style.css?v=0.9.28">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -246,7 +246,7 @@
 <!-- No accept list: on iPhone it greys out CSV files in the picker (seen in budget-check). The type is checked from the content. -->
 <input id="import-file" type="file" hidden>
 
-<dialog id="sheet-import" class="sheet" aria-labelledby="import-sheet-h">
+<dialog id="sheet-import" class="sheet" tabindex="-1" aria-labelledby="import-sheet-h">
   <div class="sheet-body">
     <div class="sheet-head">
       <h2 id="import-sheet-h">Found in your statement</h2>
@@ -260,7 +260,7 @@
   </div>
 </dialog>
 
-<dialog id="sheet-add" class="sheet" aria-labelledby="add-sheet-h">
+<dialog id="sheet-add" class="sheet" tabindex="-1" aria-labelledby="add-sheet-h">
   <div class="sheet-body">
     <div class="sheet-head">
       <h2 id="add-sheet-h">Add a payment</h2>
@@ -291,7 +291,7 @@
   </div>
 </dialog>
 
-<dialog id="sheet-subscription" class="sheet" aria-labelledby="sheet-h">
+<dialog id="sheet-subscription" class="sheet" tabindex="-1" aria-labelledby="sheet-h">
   <form id="sub-form" novalidate>
     <div class="sheet-head">
       <h2 id="sheet-h">New subscription</h2>
@@ -334,7 +334,7 @@
   </form>
 </dialog>
 
-<dialog id="sheet-loan" class="sheet" aria-labelledby="loan-h">
+<dialog id="sheet-loan" class="sheet" tabindex="-1" aria-labelledby="loan-h">
   <form id="loan-form" novalidate>
     <div class="sheet-head">
       <h2 id="loan-h">New loan or instalment</h2>
@@ -393,7 +393,7 @@
   </form>
 </dialog>
 
-<dialog id="sheet-invoice" class="sheet" aria-labelledby="inv-h">
+<dialog id="sheet-invoice" class="sheet" tabindex="-1" aria-labelledby="inv-h">
   <form id="inv-form" novalidate>
     <div class="sheet-head">
       <h2 id="inv-h">New invoice</h2>
@@ -422,15 +422,15 @@
 
 <div id="toast" class="toast glass" role="status" aria-live="polite"><span class="toast-body"><span id="toast-text"></span><span id="toast-sub" hidden></span></span><button id="toast-undo" type="button" class="toast-undo" hidden>Undo</button></div>
 
-<script src="config.js?v=0.9.27"></script>
-<script src="logic.js?v=0.9.27"></script>
-<script src="bankrows.js?v=0.9.27"></script>
-<script src="vendor/fflate.min.js?v=0.9.27"></script>
-<script src="xlsx.js?v=0.9.27"></script>
-<script src="xls.js?v=0.9.27"></script>
-<script src="pdfimport.js?v=0.9.27"></script>
-<script src="statement.js?v=0.9.27"></script>
-<script src="pet.js?v=0.9.27"></script>
-<script src="app.js?v=0.9.27"></script>
+<script src="config.js?v=0.9.28"></script>
+<script src="logic.js?v=0.9.28"></script>
+<script src="bankrows.js?v=0.9.28"></script>
+<script src="vendor/fflate.min.js?v=0.9.28"></script>
+<script src="xlsx.js?v=0.9.28"></script>
+<script src="xls.js?v=0.9.28"></script>
+<script src="pdfimport.js?v=0.9.28"></script>
+<script src="statement.js?v=0.9.28"></script>
+<script src="pet.js?v=0.9.28"></script>
+<script src="app.js?v=0.9.28"></script>
 </body>
 </html>

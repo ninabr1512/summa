@@ -245,6 +245,7 @@ body {
 .empty-note { color: var(--muted); font-size: 15px; margin: 0 4px; }
 
 /* Bottom sheet with the form */
+.sheet:focus, .sheet:focus-visible { outline: none; }
 .sheet {
   width: 100%; max-width: 520px; margin: auto auto 0; padding: 0; border: 0;
   border-radius: 28px 28px 0 0; background: #fbfaff; color: var(--ink);

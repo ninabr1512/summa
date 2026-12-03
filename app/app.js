@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.27';
+  var APP_VERSION = '0.9.28';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -610,10 +610,12 @@
     c.fill(item, today);
     var sheet = $(c.sheet);
     if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+    sheet.focus({ preventScroll: true });
     setTimeout(function () { $(c.fields.name[0]).focus(); }, 50);
   }
 
-  function openPicker() { var d = $('sheet-add'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function openPicker() { var d = $('sheet-add'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    d.focus({ preventScroll: true }); }
   function closePicker() { var d = $('sheet-add'); if (d.close) d.close(); else d.removeAttribute('open'); }
 
   function closeSheet() {
@@ -810,7 +812,8 @@
   var MONTHS_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function openImport() { closePicker(); var f = $('import-file'); f.value = ''; f.click(); }
-  function showDialog(id) { var d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function showDialog(id) { var d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    d.focus({ preventScroll: true }); }
   function hideDialog(id) { var d = $(id); if (d.close) d.close(); else d.removeAttribute('open'); }
 
   /** Any statement file → Promise of {transactions} or {error}. The type comes from the content, not the name. */
