@@ -28,6 +28,8 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+/* A soft white glow in the upper middle; the colour stays at the edges */
+.bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 50% at 50% 28%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .55) 45%, rgba(255, 255, 255, 0) 75%); }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .38; }
 .b1 { width: 420px; height: 420px; background: #dcd3ff; top: -120px; left: -100px; }
 .b2 { width: 380px; height: 380px; background: #ffe0eb; top: 30%; right: -140px; }
