@@ -15,7 +15,7 @@
 :root {
   --ink: #1d1b22; --head: #36314d; --muted: #625c6e;
   --accent: #3b2fb5; --accent-ink: #2f2596; --accent-soft: #e7e4f8;
-  --glass: rgba(255, 255, 255, .74); --edge: rgba(40, 30, 100, .09);
+  --glass: rgba(255, 255, 255, .8); --edge: rgba(40, 30, 100, .09);
   --shadow: 0 12px 28px rgba(40, 30, 100, .13), 0 2px 6px rgba(40, 30, 100, .07);
   color-scheme: light;
 }
@@ -144,3 +144,14 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 #pup .pet-breath { transform-box: view-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.012, 1.028); } }
 @media (prefers-reduced-motion: reduce) { #pup .pet-breath { animation: none; } }
+
+/* Iridescent rim, as in the app */
+.glass { position: relative; }
+.glass::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from 210deg, rgba(160, 235, 215, .85), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .8) 34%,
+    rgba(196, 184, 255, .85) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .85) 88%, rgba(160, 235, 215, .85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
