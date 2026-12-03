@@ -100,14 +100,30 @@ body {
 .late .cents { opacity: .75; }
 .late .sub { color: #902d36; }
 
-/* Dark main card (trial, 3 Dec): solid deep brand ink, white text, soft pink for overdue */
+/* Dark main card (3 Dec): solid deep brand ink, two columns, text left and coins right */
 .hero.glass { background: #241c70; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: 0 14px 34px rgba(36, 28, 112, .28); }
-.hero .label, .hero .sub, .hero .late .label, .hero .late .sub { color: rgba(255, 255, 255, .78); }
+.hero { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 28px 22px 28px 24px; margin-top: 8px; }
+.hero .coins { grid-column: 2; grid-row: 1; height: 86px; margin: 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .25)); }
+.hero:has(.totals.split) .coins { align-self: start; }   /* with overdue the card is taller: coins stay level with the sum */
+.hero .totals, .hero .totals.split { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 0; margin: 0; min-width: 0; }
+.hero .totals .stat { padding: 0; border: 0; order: 0; }
+.hero .totals .label { font-size: 15px; }
+.hero .totals .big { font-size: 40px; }
+.hero .totals .cents { font-size: 26px; }
+.hero .totals .sub { margin-top: 6px; font-size: 15px; }
+.hero .split .lbl-full { display: inline; }
+.hero .split .lbl-short { display: none; }
+.hero .label, .hero .sub, .hero .late .label { color: rgba(255, 255, 255, .78); }
 .hero .big { color: #fff; }
 .hero .cents { color: rgba(255, 255, 255, .72); }
+/* Overdue: one line under the month total, after a thin divider */
+.hero .totals .stat.late { order: 1; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .18);
+  display: flex; align-items: baseline; gap: 10px; }
+.hero .totals .late .label { font-size: 14px; }
+.hero .totals .late .big { margin: 0; font-size: 26px; }
+.hero .totals .late .cents { font-size: 18px; }
+.hero .totals .late .sub { display: none; }
 .hero .late .big, .hero .late .cents { color: #ffb3b8; }
-.hero .split .stat + .stat { border-left-color: rgba(255, 255, 255, .22); }
-.hero .coins { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .25)); }
 
 /* Pup + speech bubble */
 .pet-row { display: flex; align-items: center; gap: 6px; margin: 24px 0 0; }
@@ -333,6 +349,7 @@ body {
 .auto-tag { flex: none; font-size: 12px; font-weight: 700; color: var(--muted); background: #efedf7; border-radius: 999px; padding: 5px 10px; }
 .group-h.late { color: #b52c38; }
 .pay-row.late .pay-meta { color: #b52c38; }
+.pay-row.late .tile-icon { background: #b52c38; color: #fff; }
 .month-h { display: flex; justify-content: space-between; }
 .month-total { font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .done-icon { opacity: .75; }
@@ -488,7 +505,7 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 .push-diag b { color: var(--ink); font-weight: 600; }
 
 /* Add: a dark blue pill next to Coming up; once it scrolls away, a round copy joins the tab bar */
-.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 40px 2px 8px; }
+.section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 37px 2px 8px; }
 .section-row .section-h { margin: 0; }
 .head-add {
   display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px 0 12px;

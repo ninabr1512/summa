@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.31';
+  var APP_VERSION = '0.9.32';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -226,8 +226,8 @@
     $('totals').classList.toggle('long', split && (eur.format(m.total).length > 7 || eur.format(lateSum).length > 7));
     $('late-sub').textContent = plural(late.length, 'payment', 'payments');
     $('total-sub').textContent = !items.length ? 'No payments yet'
-      : m.count === 0 ? (split ? 'Nothing else' : 'Nothing else due this month')
-      : plural(m.count, 'payment', 'payments') + (split ? ' left' : ' left this month');
+      : m.count === 0 ? 'Nothing else due'
+      : plural(m.count, 'payment', 'payments') + ' left';
 
     var up = L.upcoming(items, today, 30, paid);
     var list = $('up-list');
