@@ -55,20 +55,6 @@ body {
   border: 1px solid var(--glass-line);
   box-shadow: 0 0 0 1px var(--edge), var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-/* Iridescent rim: light catching the edge of the glass, in the coin colours */
-.glass:not(.toast) { position: relative; }
-/* Add tiles use ::after for their plus, so their rim comes from a gradient border instead */
-.add-tile.glass { border: 1.5px solid transparent;
-  background: linear-gradient(rgba(255, 255, 255, .97), rgba(255, 255, 255, .97)) padding-box,
-    conic-gradient(from 210deg, rgba(160, 235, 215, .5), #fff 18%, rgba(255, 190, 215, .45) 34%, rgba(196, 184, 255, .5) 52%, #fff 70%, rgba(160, 235, 215, .5)) border-box; }
-.glass:not(.add-tile)::after {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(160, 235, 215, .45), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .42) 34%,
-    rgba(196, 184, 255, .45) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .45) 88%, rgba(160, 235, 215, .45));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
 
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 10px; }
 .wordmark { display: block; height: 22px; width: auto; }
@@ -191,9 +177,8 @@ body {
 .tabbar {
   display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--glass-strong);
 }
-/* The tab bar keeps its earlier glass: richer blur, no iridescent rim */
+/* The tab bar keeps its earlier glass: richer blur */
 .tabbar.glass { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
-.tabbar.glass::after { content: none; }
 /* Lighter than the cards and slightly raised: pure white top, a soft lift underneath */
 .tabbar.glass {
   background: linear-gradient(180deg, #fff 0%, #fdfcff 100%);

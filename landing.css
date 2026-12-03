@@ -146,14 +146,3 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 #pup .pet-breath { transform-box: view-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.012, 1.028); } }
 @media (prefers-reduced-motion: reduce) { #pup .pet-breath { animation: none; } }
-
-/* Iridescent rim, as in the app */
-.glass { position: relative; }
-.glass::after {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(160, 235, 215, .45), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .42) 34%,
-    rgba(196, 184, 255, .45) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .45) 88%, rgba(160, 235, 215, .45));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
