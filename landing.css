@@ -151,8 +151,8 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .glass { position: relative; }
 .glass::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(160, 235, 215, .85), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .8) 34%,
-    rgba(196, 184, 255, .85) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .85) 88%, rgba(160, 235, 215, .85));
+  background: conic-gradient(from 210deg, rgba(160, 235, 215, .45), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .42) 34%,
+    rgba(196, 184, 255, .45) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .45) 88%, rgba(160, 235, 215, .45));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);

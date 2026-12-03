@@ -60,11 +60,11 @@ body {
 /* Add tiles use ::after for their plus, so their rim comes from a gradient border instead */
 .add-tile.glass { border: 1.5px solid transparent;
   background: linear-gradient(rgba(255, 255, 255, .93), rgba(255, 255, 255, .93)) padding-box,
-    conic-gradient(from 210deg, rgba(160, 235, 215, .9), #fff 18%, rgba(255, 190, 215, .85) 34%, rgba(196, 184, 255, .9) 52%, #fff 70%, rgba(160, 235, 215, .9)) border-box; }
+    conic-gradient(from 210deg, rgba(160, 235, 215, .5), #fff 18%, rgba(255, 190, 215, .45) 34%, rgba(196, 184, 255, .5) 52%, #fff 70%, rgba(160, 235, 215, .5)) border-box; }
 .glass:not(.add-tile)::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from 210deg, rgba(160, 235, 215, .85), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .8) 34%,
-    rgba(196, 184, 255, .85) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .85) 88%, rgba(160, 235, 215, .85));
+  background: conic-gradient(from 210deg, rgba(160, 235, 215, .45), rgba(255, 255, 255, .2) 18%, rgba(255, 190, 215, .42) 34%,
+    rgba(196, 184, 255, .45) 52%, rgba(255, 255, 255, .2) 70%, rgba(160, 235, 215, .45) 88%, rgba(160, 235, 215, .45));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
