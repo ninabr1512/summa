@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.43';
+  var APP_VERSION = '0.9.44';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -34,8 +34,11 @@
     return { version: 1, items: [], paid: [] };
   }
 
+  // Anonymous funnel events (analytics.js). Never breaks the app if it's missing.
+  function track(fn, arg) { try { if (window.SummaTrack) window.SummaTrack[fn](arg); } catch (e) { /* ignore */ } }
+
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); mirrorForPush(); return true; }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); mirrorForPush(); track('check', state); return true; }
     catch (e) { toast("Couldn't save on this device"); return false; }
   }
 
@@ -790,7 +793,7 @@
         });
       });
     }).then(function (sub) { return serverCall('POST', { subscription: sub.toJSON() }); })
-      .then(function () { registered = true; renderPushDiag(); return true; });
+      .then(function () { registered = true; track('once', 'push-on'); renderPushDiag(); return true; });
   }
   function turnOn() {
     askPermission().then(registerPush).then(function (ok) {
@@ -915,6 +918,7 @@
     hideDialog('sheet-import');
     happyUntil = Date.now() + 3500;
     renderAll(); setTimeout(renderAll, 3600);
+    track('once', 'imported');
     toast('Added ' + plural(add.length, 'payment', 'payments'));
   }
 
@@ -985,10 +989,10 @@
     else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); setTip('importNo', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'intro-next') {
       var i = introIndex();
-      if (i >= introTrack.children.length - 1) hideIntro();
+      if (i >= introTrack.children.length - 1) { track('once', 'intro-done'); hideIntro(); }
       else introTrack.scrollTo({ left: (i + 1) * introTrack.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
-    else if (b.dataset.action === 'intro-done') hideIntro();
+    else if (b.dataset.action === 'intro-done') { track('once', 'intro-skip'); hideIntro(); }
     else if (b.dataset.action === 'intro-again') { location.hash = ''; showIntro(); }
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
@@ -1019,6 +1023,7 @@
   mirrorForPush();
   renderAll();
   showView();
+  track('start');
 
   // ---- First-open intro ----------------------------------------------------
   var INTRO_KEY = 'summa.intro';
