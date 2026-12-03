@@ -62,18 +62,30 @@
     }).then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j }; }); });
   }
 
-  // ---- Where to send: prod or dev --------------------------------------------------
-  var SITE_NAME = { 'https://yoursumma.app': 'production', 'https://ninabr1512.github.io': 'dev' };
-  var here = location.origin in SITE_NAME ? location.origin : 'https://ninabr1512.github.io';
-  document.querySelector('input[name=target][value="' + here + '"]').checked = true;
-  function target() { return document.querySelector('input[name=target]:checked').value; }
-  function phones(n) { return n === 1 ? '1 phone' : n + ' phones'; }
-  function sendLabel() {
-    var n = counts[target()];
-    $('send').textContent = 'Send to ' + SITE_NAME[target()] + (typeof n === 'number' ? ', ' + phones(n) : '');
-  }
+  // ---- Which site the whole screen works with: production or dev ------------------------
+  var SITES = {
+    'https://yoursumma.app': { name: 'production', line: 'yoursumma.app, real users' },
+    'https://ninabr1512.github.io': { name: 'dev', line: 'GitHub Pages, test phones' }
+  };
+  var current = location.origin in SITES ? location.origin : 'https://ninabr1512.github.io';
   var counts = {};
-  document.querySelectorAll('input[name=target]').forEach(function (r) { r.addEventListener('change', sendLabel); });
+  function target() { return current; }
+  function phones(n) { return n === 1 ? '1 phone' : n + ' phones'; }
+  function render() {
+    document.querySelectorAll('#seg button').forEach(function (b) {
+      var on = b.dataset.site === current;
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    document.body.classList.toggle('site-prod', current === 'https://yoursumma.app');
+    var n = counts[current];
+    $('site-line').textContent = SITES[current].line + (typeof n === 'number' ? ', ' + phones(n) + ' with notifications on' : '');
+    $('send').textContent = 'Send to ' + SITES[current].name + (typeof n === 'number' ? ', ' + phones(n) : '');
+  }
+  function sendLabel() { render(); }
+  document.querySelectorAll('#seg button').forEach(function (b) {
+    b.addEventListener('click', function () { current = b.dataset.site; armed = false; msg('send-msg', ''); render(); });
+  });
+  render();
 
   function loadCount() {
     msg('count', '');
@@ -81,11 +93,7 @@
       if (r.status === 401 || r.status === 403) { sessionStorage.removeItem(TOKEN_KEY); show('login'); msg('login-msg', 'Please sign in again', 'err'); return; }
       counts = r.data.counts || {};
       if (!r.data.counts) msg('count', 'Update the send function in Supabase to see both sites', 'err');
-      document.querySelectorAll('.n').forEach(function (el) {
-        var n = counts[el.dataset.site];
-        el.textContent = typeof n === 'number' ? phones(n) + ' with notifications on' : 'Not known yet';
-      });
-      sendLabel();
+      render();
     }, function () { msg('count', 'No connection to the server', 'err'); });
   }
 
@@ -102,14 +110,14 @@
       if (!payload.title) { msg('send-msg', 'Add a title', 'err'); return; }
     }
     // Two taps, so a stray click doesn't message everyone.
-    if (!armed) { armed = true; $('send').textContent = 'Tap again to send to ' + SITE_NAME[target()]; setTimeout(function () { armed = false; sendLabel(); }, 4000); return; }
+    if (!armed) { armed = true; $('send').textContent = 'Tap again to send to ' + SITES[current].name; setTimeout(function () { armed = false; sendLabel(); }, 4000); return; }
     armed = false; sendLabel(); $('send').disabled = true;
     msg('send-msg', 'Sending…');
     call('POST', payload).then(function (r) {
       $('send').disabled = false;
       if (r.status !== 200) { msg('send-msg', 'Not sent: ' + (r.data.error || r.status), 'err'); return; }
       var d = r.data;
-      msg('send-msg', 'Sent to ' + d.sent + ' on ' + SITE_NAME[d.target || target()] + (d.failed ? ', failed ' + d.failed : '') + (d.removed ? ', removed ' + d.removed + ' old' : ''), 'ok');
+      msg('send-msg', 'Sent to ' + d.sent + ' on ' + (SITES[d.target] || SITES[current]).name + (d.failed ? ', failed ' + d.failed : '') + (d.removed ? ', removed ' + d.removed + ' old' : ''), 'ok');
       loadCount();
     }, function () { $('send').disabled = false; msg('send-msg', 'No connection to the server', 'err'); });
   });

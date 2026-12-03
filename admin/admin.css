@@ -28,4 +28,11 @@ legend { font-size: 14px; font-weight: 600; color: var(--head); margin-bottom: 6
 .choice b { color: var(--ink); }
 summary { cursor: pointer; font-weight: 700; color: var(--head); }
 details[open] summary { margin-bottom: 12px; }
-.choice .n { font-size: 13px; color: var(--accent-ink); font-weight: 600; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 24px; }
+.head h1 { margin: 0; }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: #ece9f6; }
+.seg button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-weight: 700; font-size: 14px; }
+.seg button.on { background: #fff; color: var(--accent-ink); box-shadow: 0 2px 6px rgba(40, 25, 106, .12); }
+body.site-prod .seg button.on { background: var(--accent); color: #fff; }
+.card .site-line { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+#count:empty { display: none; }
