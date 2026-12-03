@@ -122,7 +122,7 @@ body {
 .bubble {
   /* Speech bubble: solid, not glass, with a soft retro offset shadow. It belongs to the pup. */
   position: relative; background: #fff; border: 2px solid #c9c2ea; border-radius: 20px 20px 20px 8px;
-  box-shadow: 4px 4px 0 #dcd7f3; padding: 12px 14px; margin-bottom: 46px;
+  box-shadow: 4px 4px 0 #dcd7f3; padding: 12px 14px; margin-bottom: 26px;   /* level with the muzzle */
 }
 .bubble::before, .bubble::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; }
 .bubble::before { left: -13px; bottom: 12px; border-width: 7px 13px 7px 0; border-color: transparent #c9c2ea transparent transparent; }
