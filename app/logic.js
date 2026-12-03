@@ -386,8 +386,17 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function eur(n) { return '\u20ac' + (Math.round(n * 100) / 100).toFixed(2); }
   function shortDay(iso) { var p = parts(iso); return p.d + ' ' + MONTHS[p.m - 1]; }
+  /** Long names cut at a word with an ellipsis, so the end of a sentence ("is overdue") still fits on one line. */
+  function shortName(name, max) {
+    var n = String(name || '').replace(/\s+/g, ' ').trim();
+    max = max || 16;
+    if (n.length <= max) return n;
+    var cut = n.slice(0, max), sp = n.slice(0, max + 1).lastIndexOf(' ');
+    return (sp >= 4 ? cut.slice(0, sp) : cut.slice(0, max - 1)).replace(/[\s,.\-–]+$/, '') + '\u2026';
+  }
+
   function names(list) {
-    var n = list.map(function (o) { return o.item.name; });
+    var n = list.map(function (o) { return shortName(o.item.name); });
     if (n.length > 3) return n.slice(0, 2).join(', ') + ' and ' + (n.length - 2) + ' more';
     return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
   }
@@ -396,7 +405,7 @@
   function notificationText(items, paid, today) {
     var late = overdue(items, paid, today);
     if (late.length === 1) {
-      return { kind: 'overdue', title: '\ud83d\ude1f Oops! ' + late[0].item.name + ' is overdue',
+      return { kind: 'overdue', title: '\ud83d\ude1f Oops! ' + shortName(late[0].item.name) + ' is overdue',
                body: eur(late[0].amount) + ' since ' + shortDay(late[0].date) };
     }
     if (late.length > 1) {
@@ -404,7 +413,7 @@
     }
     var due = openPayments(items.filter(function (it) { return !isAuto(it); }), paid, today, today);
     if (due.length === 1) {
-      return { kind: 'today', title: '\u23f0 Psst, ' + due[0].item.name + ' is waiting', body: eur(due[0].amount) + ' due today' };
+      return { kind: 'today', title: '\u23f0 Psst, ' + shortName(due[0].item.name) + ' is waiting', body: eur(due[0].amount) + ' due today' };
     }
     if (due.length > 1) {
       return { kind: 'today', title: '\u23f0 Psst, ' + due.length + ' payments are waiting', body: names(due) + ', ' + eur(sum(due)) + ' today' };
@@ -413,7 +422,7 @@
   }
 
   var api = {
-    notificationText: notificationText,
+    notificationText: notificationText, shortName: shortName,
     parseAmount: parseAmount, isValidISO: isValidISO, todayISO: todayISO,
     addDays: addDays, diffDays: diffDays, addMonths: addMonths, monthBounds: monthBounds,
     lastLoanDate: lastLoanDate, startOf: startOf, isAuto: isAuto, occurrences: occurrences,

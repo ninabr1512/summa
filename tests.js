@@ -27,6 +27,9 @@ function sub(name, amount, period, nextDate) {
   var two = L.notificationText([esto, dent], [], T);
   eq('notify: two due today', [two.title, two.body], ['\u23f0 Psst, 2 payments are waiting', 'Dentist and ESTO 3, \u20ac153.30 today']);
   var paidGym = [L.payRecord(gym, '2026-12-08', T)];
+  var longOne = Object.assign({}, gym, { name: 'Anthropic Claude Sub 94104 San Francisco' });
+  eq('notify: long name cut so "is overdue" shows', L.notificationText([longOne], [], T).title, '\ud83d\ude1f Oops! Anthropic Claude\u2026 is overdue');
+  eq('shortName: short stays, one long word cut', [L.shortName('Netflix'), L.shortName('Supercalifragilisticexpialidocious')], ['Netflix', 'Supercalifragil\u2026']);
   eq('notify: paid overdue is gone', L.notificationText([gym], paidGym, T).kind, 'test');
 })();
 

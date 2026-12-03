@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.32';
+  var APP_VERSION = '0.9.33';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -296,13 +296,13 @@
     var later = next ? null : L.upcoming(items, today, 400, paid)[0];
     var say = {
       hello: ["Hi! I'll remind you what's due.", 'I never pay for you, that stays between you and your bank.'],
-      worried: first ? [first.item.name + ' was due ' + shortDate(first.date) + '.',
+      worried: first ? [L.shortName(first.item.name, 22) + ' was due ' + shortDate(first.date) + '.',
                         late.length > 1 ? late.length + ' payments are waiting. Tap Pay when done.'
                                         : "Tap Pay when it's done."] : ['', ''],
-      happy: ['Got it!', next ? 'Next up: ' + next.item.name + ', ' + when(next) + '.' : "I'll keep watch."],
+      happy: ['Got it!', next ? 'Next up: ' + L.shortName(next.item.name, 22) + ', ' + when(next) + '.' : "I'll keep watch."],
       sleeping: ['All paid. Nothing due this week.', 'Nap time. Wake me if something comes up.'],
-      idle: next ? ['Next up: ' + next.item.name + ', ' + when(next) + '.', eur.format(next.amount)]
-        : later ? ['All quiet this month.', 'Next: ' + later.item.name + ' on ' + shortDate(later.date) + '.'] : ['All quiet.', 'Nothing else to pay.']
+      idle: next ? ['Next up: ' + L.shortName(next.item.name, 22) + ', ' + when(next) + '.', eur.format(next.amount)]
+        : later ? ['All quiet this month.', 'Next: ' + L.shortName(later.item.name, 22) + ' on ' + shortDate(later.date) + '.'] : ['All quiet.', 'Nothing else to pay.']
     }[mood];
     if (awake) say = ['Yawn! I was napping.', 'Still nothing to pay. Back to sleep soon.'];
     $('bubble-main').textContent = say[0];
