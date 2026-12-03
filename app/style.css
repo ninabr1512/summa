@@ -191,6 +191,9 @@ body {
 .tabbar {
   display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--glass-strong);
 }
+/* The tab bar keeps its earlier glass: richer blur, no iridescent rim */
+.tabbar.glass { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+.tabbar.glass::after { content: none; }
 .tab { width: 52px; height: 46px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .tab.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(59, 47, 181, .4); }
 
