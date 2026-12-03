@@ -181,9 +181,9 @@ body {
 .tabbar.glass { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
 /* Lighter than the cards and slightly raised: pure white top, a soft lift underneath */
 .tabbar.glass {
-  background: linear-gradient(180deg, #fff 0%, #fdfcff 100%);
+  background: #fff;
   box-shadow: 0 0 0 1px rgba(40, 30, 100, .06), 0 14px 32px rgba(40, 25, 106, .16), 0 3px 8px rgba(40, 25, 106, .08),
-    inset 0 1px 0 #fff, inset 0 -3px 6px rgba(59, 47, 181, .06);
+    inset 0 1px 0 #fff, inset 0 -2px 5px rgba(59, 47, 181, .035);
 }
 .tab { width: 52px; height: 46px; border: 0; border-radius: 999px; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .tab.on { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(59, 47, 181, .4); }
