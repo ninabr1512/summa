@@ -101,7 +101,7 @@ body {
 .late .sub { color: #902d36; }
 
 /* Pup + speech bubble */
-.pet-row { display: flex; align-items: flex-end; gap: 6px; margin: 24px 0 0; }
+.pet-row { display: flex; align-items: center; gap: 6px; margin: 24px 0 0; }
 .pet { width: 138px; flex: none; }
 .pet-hello svg { animation: hop 1.6s ease-in-out 3; transform-origin: 50% 100%; }
 /* Head tilt: the head group turns around the neck (13 px rows x 6 = 84 user units down). */
@@ -121,12 +121,12 @@ body {
 @media (prefers-reduced-motion: reduce) { .pet-breath { animation: none; } }
 .bubble {
   /* Speech bubble: solid, not glass, with a soft retro offset shadow. It belongs to the pup. */
-  position: relative; background: #fff; border: 2px solid #c9c2ea; border-radius: 20px 20px 20px 8px;
-  box-shadow: 4px 4px 0 #dcd7f3; padding: 12px 14px; margin-bottom: 26px;   /* level with the muzzle */
+  position: relative; background: #fff; border: 2px solid #c9c2ea; border-radius: 20px;
+  box-shadow: 4px 4px 0 #dcd7f3; padding: 12px 14px;   /* centred on the pup, tail in the middle */
 }
 .bubble::before, .bubble::after { content: ""; position: absolute; width: 0; height: 0; border-style: solid; }
-.bubble::before { left: -13px; bottom: 12px; border-width: 7px 13px 7px 0; border-color: transparent #c9c2ea transparent transparent; }
-.bubble::after { left: -9px; bottom: 14px; border-width: 5px 10px 5px 0; border-color: transparent #fff transparent transparent; }
+.bubble::before { left: -13px; top: 50%; margin-top: -7px; border-width: 7px 13px 7px 0; border-color: transparent #c9c2ea transparent transparent; }
+.bubble::after { left: -9px; top: 50%; margin-top: -5px; border-width: 5px 10px 5px 0; border-color: transparent #fff transparent transparent; }
 .bubble p { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; }
 .bubble .muted { margin-top: 3px; font-weight: 400; color: var(--muted); }
 
