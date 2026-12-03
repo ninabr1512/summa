@@ -3,7 +3,8 @@
 All your upcoming payments in one place: subscriptions, loans and instalments, invoices.
 A mobile-first web app (PWA) you add to your home screen. Your payments are stored only on your device.
 
-Live: https://ninabr1512.github.io/summa/ (landing) and https://ninabr1512.github.io/summa/app/ (the app).
+Live (prod, branch `prod`, Cloudflare Pages): https://yoursumma.app/ (landing) and https://yoursumma.app/app/ (the app).
+Dev (branch `main`, GitHub Pages): https://ninabr1512.github.io/summa/ — every change lands here first, then `main` is pushed to `prod`.
 
 ## Files
 

@@ -23,6 +23,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
   if (req.method === 'GET') return json(req, { publicKey: Deno.env.get('VAPID_PUBLIC_KEY') ?? '' });
 
+  // Each phone is stored with the site it subscribed from (dev or prod), so the admin
+  // on one site never sends to phones of the other.
+  const origin = req.headers.get('origin') ?? '';
+  if (!ALLOWED.includes(origin)) return json(req, { error: 'origin' }, 403);
+
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   let body: any;
   try { body = await req.json(); } catch { return json(req, { error: 'bad_json' }, 400); }
@@ -39,7 +44,7 @@ Deno.serve(async (req) => {
       typeof s.keys?.p256dh === 'string' && typeof s.keys?.auth === 'string';
     if (!ok) return json(req, { error: 'bad_subscription' }, 400);
     const { error } = await db.from('push_subscriptions').upsert(
-      { endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, last_seen: new Date().toISOString() },
+      { endpoint: s.endpoint, p256dh: s.keys.p256dh, auth: s.keys.auth, origin, last_seen: new Date().toISOString() },
       { onConflict: 'endpoint' },
     );
     return error ? json(req, { error: 'save_failed' }, 500) : json(req, { ok: true });

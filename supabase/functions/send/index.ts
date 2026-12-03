@@ -1,4 +1,5 @@
-// Summa admin: send a notification to every registered phone.
+// Summa admin: send a notification to every phone registered on the same site as the admin page
+// (dev admin -> dev phones, prod admin -> prod phones).
 //   GET   returns { count } of registered phones
 //   POST  { mode: 'text', title, body }  everyone gets this text
 //         { mode: 'check' }              each phone shows its own overdue or due-today payments
@@ -23,6 +24,9 @@ const json = (req: Request, body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
 
+  const origin = req.headers.get('origin') ?? '';
+  if (!ALLOWED.includes(origin)) return json(req, { error: 'origin' }, 403);
+
   const url = Deno.env.get('SUPABASE_URL')!;
   const db = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
@@ -33,7 +37,7 @@ Deno.serve(async (req) => {
   if (!who?.user?.email || who.user.email.toLowerCase() !== admin) return json(req, { error: 'not_admin' }, 403);
 
   if (req.method === 'GET') {
-    const { count } = await db.from('push_subscriptions').select('id', { count: 'exact', head: true });
+    const { count } = await db.from('push_subscriptions').select('id', { count: 'exact', head: true }).eq('origin', origin);
     return json(req, { count: count ?? 0 });
   }
   if (req.method !== 'POST') return json(req, { error: 'method' }, 405);
@@ -53,7 +57,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'mailto:' + admin,
     Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
 
-  const { data: subs, error } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth');
+  const { data: subs, error } = await db.from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('origin', origin);
   if (error) return json(req, { error: 'read_failed' }, 500);
 
   let sent = 0, failed = 0;

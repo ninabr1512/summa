@@ -24,7 +24,7 @@ Edge Functions, Secrets (or Project Settings, Edge Functions), add:
 | `VAPID_PRIVATE_KEY` | private key from step 3 (never share it) |
 | `VAPID_SUBJECT` | `mailto:` plus your email, e.g. `mailto:you@example.com` |
 | `ADMIN_EMAIL` | your email, the only one allowed to send |
-| `ALLOWED_ORIGINS` | `https://ninabr1512.github.io` |
+| `ALLOWED_ORIGINS` | `https://yoursumma.app,https://ninabr1512.github.io` (prod and dev; each phone is stored with the site it subscribed from) |
 
 ## 5. Functions
 Edge Functions, Deploy a new function, Via editor:
@@ -43,3 +43,8 @@ Edge Functions, Deploy a new function, Via editor:
 1. On the phone, open Summa from the home screen, Settings (gear), Turn on reminders, allow.
    "Reminder server: this phone is registered" should appear.
 2. On the computer, open the admin page, sign in with the email link, Send to all phones.
+
+
+## Dev and prod (3 Dec)
+
+Run `supabase/2026-12-03-origin.sql` once, then redeploy `subscribe` and `send`. Each phone is saved with its site; the admin page on a site counts and sends only to phones of that site.
