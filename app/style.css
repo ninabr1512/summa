@@ -18,7 +18,7 @@
   --accent: #3b2fb5;
   --accent-ink: #2f2596;
   --accent-soft: #e7e4f8;
-  --glass: rgba(255, 255, 255, .9);
+  --glass: rgba(255, 255, 255, .95);
   --glass-strong: rgba(255, 255, 255, .82);
   --glass-line: rgba(255, 255, 255, .95);
   --edge: rgba(40, 30, 100, .09);
@@ -59,7 +59,7 @@ body {
 .glass:not(.toast) { position: relative; }
 /* Add tiles use ::after for their plus, so their rim comes from a gradient border instead */
 .add-tile.glass { border: 1.5px solid transparent;
-  background: linear-gradient(rgba(255, 255, 255, .93), rgba(255, 255, 255, .93)) padding-box,
+  background: linear-gradient(rgba(255, 255, 255, .97), rgba(255, 255, 255, .97)) padding-box,
     conic-gradient(from 210deg, rgba(160, 235, 215, .5), #fff 18%, rgba(255, 190, 215, .45) 34%, rgba(196, 184, 255, .5) 52%, #fff 70%, rgba(160, 235, 215, .5)) border-box; }
 .glass:not(.add-tile)::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;

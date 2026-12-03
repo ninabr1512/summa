@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.19';
+  var APP_VERSION = '0.9.20';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
