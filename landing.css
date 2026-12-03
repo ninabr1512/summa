@@ -112,7 +112,7 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 .desk h3 { margin: 0 0 6px; font-size: 19px; color: var(--head); }
 .desk p { margin: 0; }
 .qr { flex: none; width: 116px; height: 116px; padding: 10px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--edge); }
-.try { display: inline-flex; align-items: center; min-height: 42px; margin-top: 14px; padding: 0 18px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: #2f2596; font-weight: 700; font-size: 15px; text-decoration: none; }
+.try { display: inline-flex; align-items: center; white-space: nowrap; min-height: 42px; margin-top: 14px; padding: 0 18px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: #2f2596; font-weight: 700; font-size: 15px; text-decoration: none; }
 .try:hover { border-color: #b9b0e6; }
 .desk .small-print { margin-top: 8px; }
 .ways { display: grid; align-content: start; margin-top: 26px; }
@@ -146,3 +146,12 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
 #pup .pet-breath { transform-box: view-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.012, 1.028); } }
 @media (prefers-reduced-motion: reduce) { #pup .pet-breath { animation: none; } }
+
+/* Narrow screens: QR above the text, so the button keeps one line */
+@media (max-width: 560px) {
+  .desk { flex-direction: column; gap: 16px; }
+}
+/* A phone never needs the computer note, even when the browser hides what it is */
+@media (max-width: 700px) and (pointer: coarse) {
+  #way-desktop { display: none; }
+}
