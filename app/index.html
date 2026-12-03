@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.38">
+<link rel="stylesheet" href="style.css?v=0.9.39">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -136,6 +136,7 @@
     <ul><li><b>Email</b><span>Invoices from a clinic, school or service</span></li><li><b>E-invoices</b><span>The e-invoice (e-arve) section of your internet bank</span></li><li><b>Post</b><span>Paper bills at home</span></li></ul>
   </section>
   <button class="ghost" type="button" data-action="tips-again">Show the tips again</button>
+  <button class="ghost" type="button" data-action="intro-again">Show the intro again</button>
 </main>
 
 <main id="settings" hidden>
@@ -422,15 +423,56 @@
 
 <div id="toast" class="toast glass" role="status" aria-live="polite"><span class="toast-body"><span id="toast-text"></span><span id="toast-sub" hidden></span></span><button id="toast-undo" type="button" class="toast-undo" hidden>Undo</button></div>
 
-<script src="config.js?v=0.9.38"></script>
-<script src="logic.js?v=0.9.38"></script>
-<script src="bankrows.js?v=0.9.38"></script>
-<script src="vendor/fflate.min.js?v=0.9.38"></script>
-<script src="xlsx.js?v=0.9.38"></script>
-<script src="xls.js?v=0.9.38"></script>
-<script src="pdfimport.js?v=0.9.38"></script>
-<script src="statement.js?v=0.9.38"></script>
-<script src="pet.js?v=0.9.38"></script>
-<script src="app.js?v=0.9.38"></script>
+<!-- First-open intro: three swipeable screens. Shown once, only while there's nothing added yet. -->
+<section id="intro" class="intro" hidden aria-roledescription="carousel" aria-label="Welcome to Summa">
+  <button class="intro-skip" type="button" data-action="intro-done">Skip</button>
+  <div class="intro-track" id="intro-track">
+    <article class="intro-slide" aria-label="1 of 3">
+      <div class="intro-art" aria-hidden="true">
+        <div class="o-hero"><div><p class="o-lbl">Still due in December</p><p class="o-big">€167<span>.29</span></p><p class="o-lbl">3 payments left</p></div><img src="coins.png?v=2" alt="" width="96" height="68"></div>
+        <div class="o-rows">
+          <div class="o-row"><span class="o-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="o-name">Netflix<small>Monthly, 9 Dec</small></span><b>€13.99</b></div>
+          <div class="o-row"><span class="o-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="o-name">ESTO 3<small>Loan, 15 Dec</small></span><b>€63.30</b></div>
+          <div class="o-row"><span class="o-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="o-name">Dentist<small>Invoice, 20 Dec</small></span><b>€90.00</b></div>
+        </div>
+      </div>
+      <h2>Every payment in one place</h2>
+      <p>Subscriptions, loans and one-off bills. See what's due this month at a glance</p>
+    </article>
+    <article class="intro-slide" aria-label="2 of 3">
+      <div class="intro-art" aria-hidden="true">
+        <div class="o-rows o-single">
+          <div class="o-row"><span class="o-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="o-name">Gym<small>Monthly, today</small></span><b>€45.00</b><span class="o-pay">Pay</span></div>
+        </div>
+        <div class="o-toast">Gym marked as paid<span>Undo</span></div>
+      </div>
+      <h2>Pay as usual, then tap Pay</h2>
+      <p>Summa doesn't move money. Pay in your bank, then tap Pay here to mark it done</p>
+    </article>
+    <article class="intro-slide" aria-label="3 of 3">
+      <div class="intro-art o-pupart" aria-hidden="true">
+        <div class="bubble o-bubble"><p>No sign-up, no bank login</p></div>
+        <div class="o-pup" id="intro-pup"></div>
+      </div>
+      <h2>It stays on your phone</h2>
+      <p>Your payments are saved only on this phone. Turn on reminders and the pup will tell you what's due</p>
+    </article>
+  </div>
+  <div class="intro-foot">
+    <div class="intro-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    <button class="primary intro-next" type="button" data-action="intro-next">Next</button>
+  </div>
+</section>
+
+<script src="config.js?v=0.9.39"></script>
+<script src="logic.js?v=0.9.39"></script>
+<script src="bankrows.js?v=0.9.39"></script>
+<script src="vendor/fflate.min.js?v=0.9.39"></script>
+<script src="xlsx.js?v=0.9.39"></script>
+<script src="xls.js?v=0.9.39"></script>
+<script src="pdfimport.js?v=0.9.39"></script>
+<script src="statement.js?v=0.9.39"></script>
+<script src="pet.js?v=0.9.39"></script>
+<script src="app.js?v=0.9.39"></script>
 </body>
 </html>

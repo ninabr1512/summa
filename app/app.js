@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.38';
+  var APP_VERSION = '0.9.39';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -983,6 +983,13 @@
         .then(function () { renderAll(); });
     }
     else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); setTip('importNo', false); location.hash = ''; toast('Tips will show again'); }
+    else if (b.dataset.action === 'intro-next') {
+      var i = introIndex();
+      if (i >= introTrack.children.length - 1) hideIntro();
+      else introTrack.scrollTo({ left: (i + 1) * introTrack.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    else if (b.dataset.action === 'intro-done') hideIntro();
+    else if (b.dataset.action === 'intro-again') { location.hash = ''; showIntro(); }
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-on') turnOn();
@@ -1012,6 +1019,32 @@
   mirrorForPush();
   renderAll();
   showView();
+
+  // ---- First-open intro ----------------------------------------------------
+  var INTRO_KEY = 'summa.intro';
+  var introTrack = $('intro-track');
+  function introIndex() { return Math.round(introTrack.scrollLeft / Math.max(1, introTrack.clientWidth)); }
+  function introSync() {
+    var i = introIndex(), n = introTrack.children.length;
+    document.querySelectorAll('.intro-dots span').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    document.querySelector('.intro-next').textContent = i >= n - 1 ? 'Get started' : 'Next';
+  }
+  function showIntro() {
+    $('intro').hidden = false;
+    document.body.style.overflow = 'hidden';
+    SummaPet.render($('intro-pup'), 'idle');
+    introTrack.scrollLeft = 0;
+    introSync();
+  }
+  function hideIntro() {
+    $('intro').hidden = true;
+    document.body.style.overflow = '';
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode: it shows again next time */ }
+  }
+  introTrack.addEventListener('scroll', introSync, { passive: true });
+  function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return false; } }
+  // Only for someone new: nothing added and nothing paid yet.
+  if (!introSeen() && !state.items.length && !state.paid.length) showIntro();
 
   // Offline support. Skipped where service workers aren't allowed (e.g. the Claude preview).
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
