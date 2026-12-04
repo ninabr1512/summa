@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.48';
+  var APP_VERSION = '0.9.49';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -1035,10 +1035,10 @@
   // scrolled away, or on a tab without it. An empty home has its own add tiles, so no button there.
   var addInView = false;
   function updateFab() {
-    // Home: the round button only once "+ Add" has scrolled away. Other screens have no "+ Add" of their own,
-    // so the round button is always there (not left to the observer: iPhone may not report a hidden Home).
+    // Only Home has the round button, once its "+ Add" has scrolled away. Subscriptions, Loans and
+    // Invoices have their own "+ Add" by the heading; the round button is never shown there.
     var v = currentView();
-    $('fab').hidden = v === 'home' ? (addInView || !state.items.length) : false;
+    $('fab').hidden = v === 'home' ? (addInView || !state.items.length) : true;
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { addInView = es[0].isIntersecting; updateFab(); }, { threshold: 0 }).observe($('head-add'));
