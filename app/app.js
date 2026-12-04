@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.46';
+  var APP_VERSION = '0.9.47';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -446,6 +446,7 @@
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
+    if (typeof updateFab === 'function') updateFab();
   }
 
   function renderAll() {
@@ -1034,7 +1035,10 @@
   // scrolled away, or on a tab without it. An empty home has its own add tiles, so no button there.
   var addInView = false;
   function updateFab() {
-    $('fab').hidden = addInView || (currentView() === 'home' && !state.items.length);
+    // Home: the round button only once "+ Add" has scrolled away. Other screens have no "+ Add" of their own,
+    // so the round button is always there (not left to the observer: iPhone may not report a hidden Home).
+    var v = currentView();
+    $('fab').hidden = v === 'home' ? (addInView || !state.items.length) : false;
   }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { addInView = es[0].isIntersecting; updateFab(); }, { threshold: 0 }).observe($('head-add'));
