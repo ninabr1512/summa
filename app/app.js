@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.52';
+  var APP_VERSION = '0.9.53';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -478,9 +478,10 @@
   }
   function fbPostpone() { fb.asked = (fb.asked || 0) + 1; fb.next = (fb.actions || 0) + 10; fbSave(); }
 
-  var fbForm = { rating: 0, topic: '' };
+  var fbForm = { rating: 0, topic: '', shot: '' };
   function fbReset() {
-    fbForm = { rating: 0, topic: '' };
+    fbForm = { rating: 0, topic: '', shot: '' };
+    fbShowShot();
     $('fb-text').value = '';
     $('fb-form').hidden = false; $('fb-thanks').hidden = true; $('fb-err').hidden = true;
     fbPaint();
@@ -495,7 +496,7 @@
       var on = c.dataset.topic === fbForm.topic;
       c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false');
     });
-    $('fb-send').disabled = !(fbForm.rating || $('fb-text').value.trim());
+    $('fb-send').disabled = !(fbForm.rating || $('fb-text').value.trim() || fbForm.shot);
   }
   $('fb-stars').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -506,6 +507,31 @@
     fbForm.topic = fbForm.topic === c.dataset.topic ? '' : c.dataset.topic; fbPaint();
   });
   $('fb-text').addEventListener('input', fbPaint);
+
+  // Screenshot: shrunk on the phone to a JPEG up to 1600px on the long side, so it uploads fast.
+  function fbShowShot() {
+    $('fb-shot').hidden = !fbForm.shot; $('fb-shot-btn').hidden = !!fbForm.shot;
+    if (fbForm.shot) $('fb-shot-img').src = fbForm.shot; else $('fb-shot-img').removeAttribute('src');
+  }
+  $('fb-shot-file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f || !/^image\//.test(f.type)) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        fbForm.shot = c.toDataURL('image/jpeg', 0.8);
+        fbShowShot(); fbPaint();
+      };
+      img.onerror = function () { $('fb-err').textContent = "Couldn't open this image. Try a PNG or JPEG screenshot"; $('fb-err').hidden = false; };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
   function fbDevice() {
     var ua = navigator.userAgent;
     return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
@@ -515,7 +541,7 @@
     var cfg = window.SUMMA_SERVER || {};
     var body = {
       rating: fbForm.rating || null, topic: fbForm.topic || null, message: $('fb-text').value.trim().slice(0, 1000),
-      version: APP_VERSION, device: fbDevice(),
+      version: APP_VERSION, device: fbDevice(), screenshot: fbForm.shot || null,
       standalone: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
     };
     $('fb-send').disabled = true; $('fb-send').textContent = 'Sending…'; $('fb-err').hidden = true;
@@ -1100,6 +1126,8 @@
     else if (b.dataset.action === 'feedback-ask') { fbPostpone(); fbReset(); location.hash = 'feedback'; }
     else if (b.dataset.action === 'feedback-later') { fbPostpone(); renderAll(); }
     else if (b.dataset.action === 'feedback-send') fbSend();
+    else if (b.dataset.action === 'feedback-shot') $('fb-shot-file').click();
+    else if (b.dataset.action === 'feedback-shot-remove') { fbForm.shot = ''; fbShowShot(); fbPaint(); }
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-on') turnOn();

@@ -1,4 +1,5 @@
-// Summa: in-app feedback. POST { rating, topic, message, version, device, standalone }
+// Summa: in-app feedback. POST { rating, topic, message, version, device, standalone, screenshot }
+// screenshot: optional data URL of an image (the app sends a JPEG up to 1600px); saved to the private bucket "feedback".
 // Anonymous: nothing that identifies the person is stored (no IP, no email).
 // Deploy with "Verify JWT" turned OFF: the app has no login.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -30,14 +31,26 @@ Deno.serve(async (req) => {
   const rating = Number.isInteger(b?.rating) && b.rating >= 1 && b.rating <= 5 ? b.rating : null;
   const topic = TOPICS.includes(b?.topic) ? b.topic : null;
   const message = typeof b?.message === 'string' ? b.message.trim().slice(0, 1000) : '';
-  if (!rating && !message) return json(req, { error: 'empty' }, 400);
+  const shot = typeof b?.screenshot === 'string' ? b.screenshot : '';
+  if (!rating && !message && !shot) return json(req, { error: 'empty' }, 400);
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  let screenshot: string | null = null;
+  const m = /^data:(image\/(jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(shot);
+  if (m) {
+    const bytes = Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0));
+    if (bytes.length > 3 * 1024 * 1024) return json(req, { error: 'too_big' }, 413);
+    const path = new Date().toISOString().slice(0, 10) + '/' + crypto.randomUUID() + '.' + (m[2] === 'jpeg' ? 'jpg' : m[2]);
+    const up = await db.storage.from('feedback').upload(path, bytes, { contentType: m[1] });
+    if (!up.error) screenshot = path;
+  }
   const { error } = await db.from('feedback').insert({
     origin, rating, topic, message,
     app_version: typeof b?.version === 'string' ? b.version.slice(0, 20) : null,
     device: DEVICES.includes(b?.device) ? b.device : null,
     standalone: b?.standalone === true,
+    screenshot,
   });
   return error ? json(req, { error: 'save_failed' }, 500) : json(req, { ok: true });
 });
