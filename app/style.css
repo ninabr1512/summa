@@ -335,7 +335,7 @@ body {
 .pay-list.done .pay { opacity: .6; }
 
 /* Pay, overdue, history */
-.pay-row { display: flex; align-items: center; gap: 10px; }
+.pay-row { display: flex; align-items: center; gap: 16px; }
 .pay-row .pay { flex: 1; min-width: 0; }
 .pay.static { cursor: default; }
 .pay.static:active { opacity: 1; }
