@@ -52,6 +52,6 @@ Run `supabase/2026-12-03-origin.sql` once, then redeploy `subscribe` and `send`.
 
 ## Feedback (4 Dec)
 
-Run `supabase/2026-12-04-feedback.sql` once, then create the Edge Function (deployed as `rapid-worker`, set in app/config.js as feedbackFn) from `supabase/functions/feedback/index.ts` with Verify JWT off. Read the answers in the SQL Editor:
+Run `supabase/2026-12-04-feedback.sql` once, then create the Edge Function `feedback` (name set in app/config.js as feedbackFn) from `supabase/functions/feedback/index.ts` with Verify JWT off. Read the answers in the SQL Editor:
 
     select * from public.feedback where origin = 'https://yoursumma.app' order by created_at desc;
