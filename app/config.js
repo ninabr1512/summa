@@ -3,5 +3,6 @@
 // Leave them empty and the app works fully offline, just without pushes from the server.
 window.SUMMA_SERVER = {
   url: 'https://sipijgjiaghtddxjcesv.supabase.co',
-  key: 'sb_publishable_dIkTpyulc1BcIQ4I41ByAA_-VP-hWpO'   // publishable key: public by design
+  key: 'sb_publishable_dIkTpyulc1BcIQ4I41ByAA_-VP-hWpO',   // publishable key: public by design
+  feedbackFn: 'rapid-worker'   // the Edge Function that saves feedback (its code: supabase/functions/feedback/index.ts)
 };

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.50';
+  var APP_VERSION = '0.9.51';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -519,7 +519,7 @@
       standalone: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
     };
     $('fb-send').disabled = true; $('fb-send').textContent = 'Sending…'; $('fb-err').hidden = true;
-    fetch(cfg.url + '/functions/v1/feedback', {
+    fetch(cfg.url + '/functions/v1/' + (cfg.feedbackFn || 'feedback'), {
       method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify(body)
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
