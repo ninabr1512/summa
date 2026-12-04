@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.45';
+  var APP_VERSION = '0.9.46';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -416,14 +416,14 @@
     main.appendChild(icon); main.appendChild(text);
     main.appendChild(el('span', 'pay-amt', eur.format(r.amount)));
     li.appendChild(main);
-    if (!r.auto) {
-      // Undo a manual payment: two taps, so it can't happen by accident.
-      var u = el('button', 'undo-btn', 'Undo');
-      u.type = 'button';
-      u.dataset.unpay = r.itemId + '|' + r.dueDate;
-      u.setAttribute('aria-label', 'Mark ' + r.name + ', ' + shortDate(r.dueDate) + ', as not paid');
-      li.appendChild(u);
-    }
+    // Undo, two taps so it can't happen by accident. For an automatic payment it also means
+    // "this isn't paid automatically": the payment switches to paid by hand.
+    var u = el('button', 'undo-btn', 'Undo');
+    u.type = 'button';
+    u.dataset.unpay = r.itemId + '|' + r.dueDate;
+    if (r.auto) u.dataset.auto = '1';
+    u.setAttribute('aria-label', 'Mark ' + r.name + ', ' + shortDate(r.dueDate) + ', as not paid');
+    li.appendChild(u);
     return li;
   }
 
@@ -496,7 +496,27 @@
     }
     armedUndo = null;
     var k = btn.dataset.unpay.split('|');
-    unpay(k[0], k[1]);
+    if (btn.dataset.auto) unpayAuto(k[0], k[1]); else unpay(k[0], k[1]);
+  }
+
+  // An automatic payment that wasn't really automatic: switch the payment to paid by hand,
+  // so this date becomes unpaid (overdue if it has passed) and future dates wait for Pay.
+  function unpayAuto(itemId, date) {
+    var item = state.items.find(function (it) { return it.id === itemId; });
+    var rec = state.paid.find(function (r) { return r.itemId === itemId && r.dueDate === date; });
+    if (!commit(function () {
+      if (item) item.auto = false;
+      state.paid = state.paid.filter(function (r) { return r !== rec; });
+    })) return;
+    renderAll();
+    var name = item ? item.name : (rec && rec.name) || 'This payment';
+    toast(item ? name + ' is now paid by hand' : 'Moved back to unpaid', function () {
+      commit(function () {
+        if (item) item.auto = true;
+        if (rec && !item) state.paid.push(rec);
+      });
+      renderAll();
+    }, item ? shortDate(date) + ' is unpaid. Tap Pay when it\'s done' : null);
   }
 
   // ---- Forms -------------------------------------------------------------
