@@ -626,3 +626,6 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 /* On a wide screen the intro keeps the app's column width instead of stretching */
 .intro-track, .intro-foot { align-self: center; width: 100%; max-width: 520px; }
 .intro-skip { margin-right: max(12px, calc((100vw - 520px) / 2 + 12px)); }
+/* One right-hand column width, so amounts line up whether the row ends in Pay, Auto or Undo */
+.pay-row .pay-btn, .pay-row .undo-btn, .pay-row .auto-tag { min-width: 58px; box-sizing: border-box; text-align: center; justify-content: center; }
+.pay-row .auto-tag { display: inline-flex; }

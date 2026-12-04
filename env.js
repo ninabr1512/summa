@@ -18,7 +18,7 @@
     b.textContent = 'DEV';
     b.setAttribute('aria-hidden', 'true');
     var s = b.style;
-    s.position = 'fixed'; s.left = '50%'; s.transform = 'translateX(-50%)'; s.top = 'calc(6px + env(safe-area-inset-top))'; s.zIndex = '50';
+    s.position = 'absolute'; s.left = '50%'; s.transform = 'translateX(-50%)'; s.top = 'calc(6px + env(safe-area-inset-top))'; s.zIndex = '50';
     s.padding = '2px 7px'; s.borderRadius = '999px'; s.background = '#f2c94c'; s.color = '#3a2e00';
     s.font = '800 10px/1.4 Manrope, -apple-system, sans-serif'; s.letterSpacing = '.08em'; s.pointerEvents = 'none';
     document.body.appendChild(b);
