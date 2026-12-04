@@ -48,3 +48,10 @@ Edge Functions, Deploy a new function, Via editor:
 ## Dev and prod (3 Dec)
 
 Run `supabase/2026-12-03-origin.sql` once, then redeploy `subscribe` and `send`. Each phone is saved with its site; the admin page on a site counts and sends only to phones of that site.
+
+
+## Feedback (4 Dec)
+
+Run `supabase/2026-12-04-feedback.sql` once, then create the Edge Function `feedback` from `supabase/functions/feedback/index.ts` with Verify JWT off. Read the answers in the SQL Editor:
+
+    select * from public.feedback where origin = 'https://yoursumma.app' order by created_at desc;

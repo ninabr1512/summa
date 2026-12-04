@@ -629,3 +629,44 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
 /* One right-hand column width, so amounts line up whether the row ends in Pay, Auto or Undo */
 .pay-row .pay-btn, .pay-row .undo-btn, .pay-row .auto-tag { min-width: 58px; box-sizing: border-box; text-align: center; justify-content: center; }
 .pay-row .auto-tag { display: inline-flex; }
+
+/* ---- Feedback (4 Dec) ----------------------------------------------------------- */
+.top-actions { display: flex; gap: 8px; }
+.chat-btn svg { width: 21px; height: 21px; }
+.chat-btn .dot { fill: currentColor; stroke: none; }
+.fb-h { margin-bottom: 10px; }
+.fb-card { padding: 16px; border-radius: 24px; }
+.fb-card .field { display: block; margin: 16px 2px 8px; }
+.fb-card .fb-first { margin-top: 0; }
+.stars { display: flex; align-items: center; gap: 2px; }
+.stars button { width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.stars svg { width: 34px; height: 34px; fill: #e6e2f5; transition: fill .15s; }
+.stars button.on svg { fill: #f2b53a; }
+.chips.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chip { min-height: 42px; padding: 0 8px; border-radius: 999px; border: 1.5px solid #dcd7f0; background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fb-text { display: block; width: 100%; box-sizing: border-box; height: 88px; padding: 12px 14px; border: 1.5px solid #dcd7f0; border-radius: 16px;
+  background: #fff; font: inherit; font-size: 16px; line-height: 1.45; color: var(--ink); resize: vertical; }
+.fb-text::placeholder { color: var(--hint); }
+.fb-send { display: block; width: 100%; margin-top: 16px; }
+.fb-send:disabled { opacity: .45; box-shadow: none; }
+.fb-err { margin: 10px 4px 0; text-align: center; font-size: 14px; color: #b52c38; }
+.fb-note { margin: 10px 4px 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.fb-thanks { margin-top: 12vh; padding: 34px 22px 30px; border-radius: 24px; text-align: center; }
+.fb-thanks h2 { margin: 6px 0 8px; font-size: 22px; color: var(--head); }
+.fb-thanks p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+.fb-pup { display: flex; justify-content: center; margin: 0 0 6px; }
+.fb-pup .pet { width: 140px; }
+.fb-pup .pet svg { transform: translateX(7px); }   /* the drawing leaves room for the heart on the right */
+/* The pup asking for feedback */
+.bubble { position: relative; }
+.bubble.asking #bubble-main { padding-right: 22px; }
+.bubble-actions { margin-top: 10px; }
+.bubble-actions[hidden], .bubble-x[hidden] { display: none; }
+.bubble-btn { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.bubble-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 999px;
+  background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bubble-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.fb-text:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 47, 181, .12); }

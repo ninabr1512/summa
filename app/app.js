@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.49';
+  var APP_VERSION = '0.9.50';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -308,8 +308,13 @@
         : later ? ['All quiet this month.', 'Next: ' + L.shortName(later.item.name, 18) + ' on ' + shortDate(later.date) + '.'] : ['All quiet.', 'Nothing else to pay.']
     }[mood];
     if (awake) say = ['Yawn! I was napping.', 'Still nothing to pay. Back to sleep soon.'];
+    var ask = fbShouldAsk(mood, today);
+    if (ask) say = ['Got a minute? Tell us what to make better', ''];
     $('bubble-main').textContent = say[0];
     $('bubble-sub').textContent = say[1];
+    $('bubble-sub').hidden = !say[1];
+    $('bubble-ask').hidden = $('bubble-x').hidden = !ask;
+    document.querySelector('#home .bubble').classList.toggle('asking', ask);
     $('pet').setAttribute('aria-label', 'Your Summa pup, ' + (mood === 'hello' ? 'saying hi' : mood) + '. Tap to make it hop');
   }
 
@@ -429,7 +434,7 @@
 
   // ---- Views (home and tabs) ---------------------------------------------
 
-  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid', 'guide', 'settings'];
+  var VIEWS = ['home', 'subs', 'loans', 'invoices', 'paid', 'guide', 'settings', 'feedback'];
 
   function currentView() {
     var v = location.hash.replace('#', '');
@@ -458,6 +463,78 @@
     renderHome(today); renderSubs(today); renderLoans(today); renderInvoices(today); renderPaid();
   }
 
+  // ---- Feedback --------------------------------------------------------------
+  // The pup asks once the person has used Summa a bit: 5 actions (added a payment or tapped Pay),
+  // not on the first day. "Not now" asks again 10 actions later; at most twice; never after sending.
+  var FB_KEY = 'summa.fb';
+  var fb = (function () { try { return JSON.parse(localStorage.getItem(FB_KEY)) || {}; } catch (e) { return {}; } })();
+  function fbSave() { try { localStorage.setItem(FB_KEY, JSON.stringify(fb)); } catch (e) { /* storage blocked */ } }
+  if (!fb.first) { fb.first = L.todayISO(); fbSave(); }
+  function fbCount() { fb.actions = (fb.actions || 0) + 1; fbSave(); }
+  function fbShouldAsk(mood, today) {
+    if (fb.sent || (fb.asked || 0) >= 2 || fb.first === today) return false;
+    if (mood === 'worried' || mood === 'hello') return false;   // overdue news comes first
+    return (fb.actions || 0) >= (fb.next || 5);
+  }
+  function fbPostpone() { fb.asked = (fb.asked || 0) + 1; fb.next = (fb.actions || 0) + 10; fbSave(); }
+
+  var fbForm = { rating: 0, topic: '' };
+  function fbReset() {
+    fbForm = { rating: 0, topic: '' };
+    $('fb-text').value = '';
+    $('fb-form').hidden = false; $('fb-thanks').hidden = true; $('fb-err').hidden = true;
+    fbPaint();
+  }
+  function fbPaint() {
+    document.querySelectorAll('#fb-stars button').forEach(function (b) {
+      var n = +b.dataset.star;
+      b.classList.toggle('on', n <= fbForm.rating);
+      b.setAttribute('aria-checked', n === fbForm.rating ? 'true' : 'false');
+    });
+    document.querySelectorAll('#fb-topics .chip').forEach(function (c) {
+      var on = c.dataset.topic === fbForm.topic;
+      c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    $('fb-send').disabled = !(fbForm.rating || $('fb-text').value.trim());
+  }
+  $('fb-stars').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    fbForm.rating = +b.dataset.star; fbPaint();
+  });
+  $('fb-topics').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (!c) return;
+    fbForm.topic = fbForm.topic === c.dataset.topic ? '' : c.dataset.topic; fbPaint();
+  });
+  $('fb-text').addEventListener('input', fbPaint);
+  function fbDevice() {
+    var ua = navigator.userAgent;
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
+      : /Android/.test(ua) ? 'android' : 'desktop';
+  }
+  function fbSend() {
+    var cfg = window.SUMMA_SERVER || {};
+    var body = {
+      rating: fbForm.rating || null, topic: fbForm.topic || null, message: $('fb-text').value.trim().slice(0, 1000),
+      version: APP_VERSION, device: fbDevice(),
+      standalone: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
+    };
+    $('fb-send').disabled = true; $('fb-send').textContent = 'Sending…'; $('fb-err').hidden = true;
+    fetch(cfg.url + '/functions/v1/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      fb.sent = true; fbSave();
+      renderAll();   // the pup stops asking
+      track('once', 'feedback-sent');
+      $('fb-form').hidden = true; $('fb-thanks').hidden = false;
+      SummaPet.render($('fb-pup'), 'happy');
+      window.scrollTo(0, 0);
+    }).catch(function () {
+      $('fb-err').textContent = "Couldn't send. Check your connection and try again";
+      $('fb-err').hidden = false;
+    }).then(function () { $('fb-send').textContent = 'Send feedback'; fbPaint(); });
+  }
+
   // ---- Paying --------------------------------------------------------------
 
   function pay(itemId, date) {
@@ -467,6 +544,7 @@
     var early = date > today && L.diffDays(today, date) > 7;
     var rec = L.payRecord(item, date, today);
     if (!commit(function () { state.paid.push(rec); })) return;
+    fbCount();
     clearedNow = L.allClear(state.items, L.todayISO(), state.paid);
     happyUntil = Date.now() + 3500;
     if (!tips.pay) setTip('pay', true);
@@ -667,6 +745,7 @@
       return;
     }
     var item = res.value, editing = open.id;
+    var added = false;
     var ok = commit(function () {
       if (editing) {
         var old = itemById(editing);
@@ -679,9 +758,11 @@
         item.id = newId();
         item.createdAt = new Date().toISOString();
         state.items.push(item);
+        added = true;
       }
     });
     if (!ok) return;
+    if (added) fbCount();
     closeSheet();
     happyUntil = Date.now() + 3500;
     renderAll();
@@ -1015,6 +1096,10 @@
     }
     else if (b.dataset.action === 'intro-done') { track('once', 'intro-skip'); hideIntro(); }
     else if (b.dataset.action === 'intro-again') { location.hash = ''; showIntro(); }
+    else if (b.dataset.action === 'feedback') { fbReset(); location.hash = 'feedback'; }
+    else if (b.dataset.action === 'feedback-ask') { fbPostpone(); fbReset(); location.hash = 'feedback'; }
+    else if (b.dataset.action === 'feedback-later') { fbPostpone(); renderAll(); }
+    else if (b.dataset.action === 'feedback-send') fbSend();
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-on') turnOn();
