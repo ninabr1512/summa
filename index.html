@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Summa">
 <script src="env.js?v=2"></script>
 <script src="boot.js?v=1"></script>
-<link rel="stylesheet" href="landing.css?v=22">
+<link rel="stylesheet" href="landing.css?v=23">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -36,8 +36,7 @@
       <p class="lead">Subscriptions, loans and instalments, one-off invoices. See what's due and when, tap Pay when it's done.
         Your payments stay on your phone.</p>
       <div class="cta">
-        <a class="pill" href="app/">Open app</a>
-        <a class="pill ghost" href="#install">How to install</a>
+        <a class="pill" href="#install">Get the app</a>
       </div>
       <div class="pup-row">
         <div id="pup" class="pup" role="img" aria-label="Summa's pixel pup, a black and white French bulldog"></div>
@@ -82,8 +81,6 @@
         <div>
           <h3>On a computer?</h3>
           <p>Summa is made for your phone. Point your phone's camera at the code to open it there.</p>
-          <a class="try" href="app/">Try it in the browser</a>
-          <p class="small-print">Data you add here stays on this computer</p>
         </div>
       </div>
     </div>
@@ -91,11 +88,22 @@
     <div class="ways">
       <div id="way-ios" class="way">
         <h3>iPhone</h3>
-        <ol>
+        <div class="ios-seg" role="tablist" aria-label="Your iOS version">
+          <button type="button" role="tab" id="ios-new-t" aria-controls="ios-new" aria-selected="true" class="on">iOS 26 or newer</button>
+          <button type="button" role="tab" id="ios-old-t" aria-controls="ios-old" aria-selected="false">Older iOS</button>
+        </div>
+        <ol id="ios-new" role="tabpanel" aria-labelledby="ios-new-t">
+          <li>Open <a href="app/">Summa</a> in <b>Safari</b>.</li>
+          <li>Tap <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></span> next to the address bar, then <b>Share</b> <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>.</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+          <li>Keep <b>Open as Web App</b> on and tap <b>Add</b>.</li>
+        </ol>
+        <ol id="ios-old" role="tabpanel" aria-labelledby="ios-old-t" hidden>
           <li>Open <a href="app/">Summa</a> in <b>Safari</b>.</li>
           <li>Tap <b>Share</b> <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span> at the bottom of the screen.</li>
           <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
         </ol>
+        <p class="small-print ios-hint">Not sure? If there's no Share button at the bottom of Safari, you have iOS 26</p>
       </div>
       <div id="way-android" class="way">
         <h3>Android</h3>
@@ -110,13 +118,14 @@
 </main>
 
 <footer class="foot">
+  <p class="web-try">Just want a look first? <a href="app/">Open Summa in the browser</a></p>
   <p>Made in Tallinn. Your payments are never sent anywhere.</p>
-  <p class="ver">Summa <span id="ver">v0.8.0</span>, early version</p>
+  <p class="ver">Summa <span id="ver">v0.9.55</span>, early version</p>
 </footer>
 
 <script src="app/pet.js?v=0.9.6"></script>
 <script src="app/analytics.js?v=1"></script>
-<script src="landing.js?v=5"></script>
+<script src="landing.js?v=6"></script>
 <script src="landing-count.js?v=1"></script>
 </body>
 </html>

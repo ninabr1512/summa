@@ -26,6 +26,18 @@
   }
 
 
+  // iPhone steps: iOS 26 moved Share behind the ••• button. Safari 26 says "Version/26" in its user agent.
+  function iosTab(newer) {
+    $('ios-new').hidden = !newer; $('ios-old').hidden = newer;
+    [['ios-new-t', newer], ['ios-old-t', !newer]].forEach(function (t) {
+      $(t[0]).classList.toggle('on', t[1]); $(t[0]).setAttribute('aria-selected', t[1] ? 'true' : 'false');
+    });
+  }
+  var safariVer = +((/Version\/(\d+)/.exec(ua) || [])[1] || 0);
+  if (isIOS && safariVer && safariVer < 26) iosTab(false);
+  $('ios-new-t').addEventListener('click', function () { iosTab(true); });
+  $('ios-old-t').addEventListener('click', function () { iosTab(false); });
+
   // In-app browsers can't add to the home screen.
   var inApp = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook'
     : /Barcelona|Threads/.test(ua) ? 'Threads'

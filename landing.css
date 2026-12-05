@@ -177,3 +177,14 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spa
   .install { margin: 56px 0 0; }
   .foot { margin-top: 32px; }
 }
+
+/* iPhone: steps for iOS 26+ and for older iOS (5 Dec) */
+.ios-seg { display: inline-flex; padding: 4px; margin: 0 0 14px; border-radius: 999px; background: #ece9f6; }
+.ios-seg button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ios-seg button.on { background: #fff; color: var(--accent-ink, #2f2596); box-shadow: 0 2px 6px rgba(40, 25, 106, .12); }
+.way ol[hidden] { display: none; }
+.ios-hint { margin: 12px 0 0; }
+/* "Open in the browser": a quiet text link at the very bottom */
+.web-try { margin-bottom: 14px !important; }
+.web-try a { color: var(--accent-ink, #2f2596); font-weight: 600; }
