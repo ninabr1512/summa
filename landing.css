@@ -73,6 +73,7 @@ main { max-width: 1120px; margin: 0 auto; }
 h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; color: var(--head); text-wrap: balance; }
 .lead { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 34em; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.cta .pill { min-width: 280px; justify-content: center; }
 .private { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 
 .pup-row { display: flex; align-items: flex-end; gap: 10px; margin-top: 30px; }
