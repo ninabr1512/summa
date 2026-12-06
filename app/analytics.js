@@ -19,9 +19,32 @@
   if (/[?&]count\b/.test(location.search)) { delete data.off; store(data); }
   if (data.off) on = false;
 
+  // Readable names for the GoatCounter dashboard: what the person actually did.
+  var TITLES = {
+    '/': 'Landing page',
+    '/app/': 'App screen',
+    'opened': 'First open of the app (browser or home screen)',
+    'opened-browser': 'Opened the app in a browser tab',
+    'installed': 'Opened the app from the home screen',
+    'intro-done': 'Swiped through all intro screens',
+    'intro-skip': 'Tapped Skip in the intro',
+    'payment-1': 'Added the first payment',
+    'payment-3': 'Added 3 or more payments',
+    'paid': 'Tapped Pay on a payment',
+    'imported': 'Added payments from a bank statement',
+    'push-on': 'Turned on reminders',
+    'feedback-sent': 'Sent feedback',
+    'returned-3d': 'Opened again 3+ days after the first visit',
+    'returned-7d': 'Opened again 7+ days after the first visit',
+    'tap-get-app': 'Landing: tapped Get the app',
+    'tap-browser-link': 'Landing: tapped Open Summa in the browser'
+  };
+
   function hit(path, isEvent) {
     if (!on) return;
+    var title = TITLES[path] || TITLES[path + '/'];
     var q = 'p=' + encodeURIComponent(path) + (isEvent ? '&e=true' : '') +
+      (title ? '&t=' + encodeURIComponent(title) : '') +
       '&s=' + encodeURIComponent(screen.width + ',' + screen.height + ',' + (root.devicePixelRatio || 1)) +
       '&rnd=' + Math.random().toString(36).slice(2);
     if (!isEvent && document.referrer && document.referrer.indexOf(location.origin) !== 0) q += '&r=' + encodeURIComponent(document.referrer);
@@ -46,7 +69,7 @@
     hit(location.pathname, false);                     // a normal visit
     once('opened');
     var standalone = (root.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    if (standalone) once('installed');
+    once(standalone ? 'installed' : 'opened-browser');
     if (now - data.first >= 3 * DAY) once('returned-3d');
     if (now - data.first >= 7 * DAY) once('returned-7d');
   }

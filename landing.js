@@ -50,3 +50,18 @@
     $('inapp').hidden = false;
   }
 })();
+
+// Landing taps for analytics (production only, once per device).
+(function () {
+  var T = window.SummaTrack;
+  if (!T) return;
+  var get = document.querySelector('.hero .pill');
+  if (get) get.addEventListener('click', function () { T.once('tap-get-app'); });
+  var web = document.querySelector('.web-try a');
+  if (web) web.addEventListener('click', function (e) {
+    T.once('tap-browser-link');
+    e.preventDefault();                       // give the ping a moment before leaving the page
+    var href = web.href;
+    setTimeout(function () { location.href = href; }, 150);
+  });
+})();
