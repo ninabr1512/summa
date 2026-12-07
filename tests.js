@@ -245,5 +245,22 @@ eq('invoice form: ok', L.validateInvoice({ name: ' Dentist ', amount: '120', due
    { type: 'invoice', name: 'Dentist', amount: 120, dueDate: '2026-12-09' });
 eq('invoice form: errors', L.validateInvoice({ name: '', amount: '0', dueDate: '' }, today).errors, { name: 'empty', amount: 'zero', dueDate: 'empty' });
 
+// --- Invoices (made-up data)
+(function () {
+  var I = require('./app/invoice.js');
+  var et = ['Hambakliinik Dental OÜ', 'Reg. kood 12345678', 'Tartu mnt 10, Tallinn', 'ARVE nr 10482', 'Kuupäev 07.12.2026',
+    'Maksetähtaeg 18.12.2026', 'Ostja:', 'Mari Maasikas', 'Hambaravi 1 70,83', 'Kokku km-ta 70,83', 'Käibemaks 24% 14,17', 'Tasumisele kuulub 85,00 EUR', 'Viitenumber 1234567'];
+  eq('invoice: estonian', I.parse(et), { name: 'Hambakliinik Dental OÜ', amount: 85, dueDate: '2026-12-18' });
+  eq('invoice: estonian looks like an invoice', I.looksLike(et), true);
+  var en = ['INVOICE', 'Seller: Fix It Ltd', 'Bill to', 'Smith Holdings Ltd', 'Invoice date 2026-12-01', 'Due date', '2026-12-20', 'Subtotal 1 000.00', 'Total 1 240.00', 'Amount due €1,240.00'];
+  eq('invoice: english, label on its own line, buyer skipped', I.parse(en), { name: 'Fix It Ltd', amount: 1240, dueDate: '2026-12-20' });
+  var ru = ['Счет № 55 от 01.12.2026', 'Получатель: Ремонт Плюс OÜ', 'Итого 50,00', 'НДС 12,00', 'Итого к оплате 62,00', 'Срок оплаты: 15.12.26'];
+  eq('invoice: russian', I.parse(ru), { name: 'Ремонт Плюс OÜ', amount: 62, dueDate: '2026-12-15' });
+  var subtotal = ['Arve 7', 'Firma AS', 'Kokku km-ta 10,00', 'Kokku 12,40'];
+  eq('invoice: plain total takes the last one', I.parse(subtotal).amount, 12.4);
+  eq('invoice: a statement is not an invoice', I.looksLike(['Konto väljavõte', 'Algsaldo 100,00', 'Arve 12 Kokku 5,00', 'Tähtaeg 01.01.2027']), false);
+  eq('invoice: nothing found', I.parse(['Hello', 'World']), { name: null, amount: null, dueDate: null });
+})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

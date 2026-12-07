@@ -682,3 +682,37 @@ button.pet:focus-visible { outline: 3px solid rgba(59, 47, 181, .45); outline-of
   background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .fb-shot-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .fb-shot-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+/* Invoice from a file: upload, filled fields, the stored file */
+.inv-upload { display: flex; gap: 12px; align-items: center; margin: 12px 0 4px; padding: 14px; border: 1.5px dashed #c9c2ea; border-radius: 18px; background: #f8f6ff; }
+.inv-upload .tile-icon, .att .tile-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; }
+.inv-upload-text, .att-text, .inv-chip-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.inv-upload-text b { font-size: 16px; color: var(--head); }
+.inv-upload-text span, .inv-chip-text span, .att-text span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.inv-upload button { flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.inv-upload[hidden], .or[hidden], .inv-chip[hidden], .inv-att[hidden], .att[hidden], .att-links[hidden], .att-add[hidden] { display: none; }
+.or { display: flex; align-items: center; gap: 10px; margin: 14px 0 2px; font-size: 13px; color: var(--muted); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: rgba(40, 30, 100, .1); }
+.inv-chip { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 10px 6px 10px 12px; border-radius: 16px; background: #f8f6ff; }
+.inv-chip .doc { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.inv-chip-text b, .att-text b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-chip-x { flex: none; width: 36px; height: 36px; border: 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.inv-chip-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+input.filled, .money.filled { box-shadow: 0 0 0 2px #dcd3ff inset; }
+.money.filled { border-radius: 16px; }
+.att-h { margin: 18px 2px 8px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.att { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e6e2f3; border-radius: 18px; background: #fff; }
+.att-text b { font-size: 15px; }
+.att-open { flex: none; height: 36px; padding: 0 14px; border: 1.5px solid #cfc8ee; border-radius: 999px; background: #fff; color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.att-links { display: flex; gap: 18px; margin: 8px 4px 0; }
+.att-links button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.att-links button.rm { color: var(--muted); }
+.att-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; border: 1.5px dashed #c9c2ea; border-radius: 16px; background: #f8f6ff; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.att-add svg, .clip { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.att-note { margin: 8px 4px 0; font-size: 12px; color: var(--muted); }
+.clip { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; }
+.found-inv { margin: 8px 0 4px; padding: 6px 16px; border-radius: 18px; background: #f8f6ff; }
+.found-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: 15px; }
+.found-row + .found-row { border-top: 1px solid rgba(40, 30, 100, .08); }
+.found-row span { color: var(--muted); }
+.found-row b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }

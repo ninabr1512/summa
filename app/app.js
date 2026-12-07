@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.56';
+  var APP_VERSION = '0.9.57';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -153,6 +153,7 @@
    * One payment row: the main part opens the item for editing;
    * manual payments get a Pay button, automatic ones an "Auto" tag.
    */
+  var CLIP_SVG = '<svg class="clip" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>';
   function row(item, date, today, withNext) {
     var li = el('li', 'pay-row' + (date && date < today ? ' late' : ''));
     var b = el('button', 'pay');
@@ -163,7 +164,9 @@
     var text = el('span', 'pay-text');
     var meta = metaFor(item, date, today, withNext);
     text.appendChild(el('span', 'pay-name', item.name));
-    text.appendChild(el('span', 'pay-meta', meta));
+    var metaEl = el('span', 'pay-meta', meta);
+    if (item.file) metaEl.insertAdjacentHTML('afterbegin', CLIP_SVG);
+    text.appendChild(metaEl);
     b.appendChild(icon); b.appendChild(text);
     b.appendChild(el('span', 'pay-amt', eur.format(item.amount)));
     b.setAttribute('aria-label', item.name + ', ' + eur.format(item.amount) + ', ' + meta + '. Edit');
@@ -695,6 +698,7 @@
     fields: { name: ['i-name', 'ie-name'], amount: ['i-amount', 'ie-amount'], dueDate: ['i-date', 'ie-date'] },
     fill: function (item, today) {
       $('i-date').value = item ? item.dueDate : L.addDays(today, 14);
+      invSetup(item);
       if (!item) return;
       $('i-name').value = item.name;
       $('i-amount').value = item.amount.toFixed(2).replace('.', ',');
@@ -772,6 +776,13 @@
     }
     var item = res.value, editing = open.id;
     var added = false;
+    var fileJob = null;
+    if (open.type === 'invoice') {
+      var before = editing ? itemById(editing) : null;
+      if (inv.pending) { item.file = inv.pending.meta; fileJob = 'put'; }
+      else if (before && before.file && !inv.remove) item.file = before.file;
+      else if (before && before.file && inv.remove) fileJob = 'del';
+    }
     var ok = commit(function () {
       if (editing) {
         var old = itemById(editing);
@@ -788,6 +799,7 @@
       }
     });
     if (!ok) return;
+    if (fileJob) saveInvoiceFile(item.id, fileJob === 'put' ? inv.pending : null);
     if (added) fbCount();
     closeSheet();
     happyUntil = Date.now() + 3500;
@@ -810,6 +822,7 @@
     var id = open.id, item = itemById(id);
     if (!item) { closeSheet(); return; }
     if (!commit(function () { state.items = state.items.filter(function (it) { return it.id !== id; }); })) return;
+    if (item.file && window.SummaFiles) SummaFiles.del(id).catch(function () {});
     closeSheet();
     renderAll();
     toast(item.name + ' deleted');
@@ -953,8 +966,8 @@
     var core = window.Statement, bytes = new Uint8Array(buf), kind = core.sniff(bytes);
     if (kind === 'pdf') {
       return window.PdfImport.read(buf).then(function (r) {
-        if (!r.ok) return { error: r.error === 'pdf_locked' ? 'pdf_locked' : r.error === 'pdf_no_text' ? 'pdf_scan' : 'unreadable' };
-        var tx = SS.fromRows(r.rows, core); return tx ? { transactions: tx } : { error: 'unreadable' };
+        if (!r.ok) return { error: r.error === 'pdf_locked' ? 'pdf_locked' : r.error === 'pdf_no_text' ? 'pdf_scan' : 'unreadable', lines: r.lines };
+        var tx = SS.fromRows(r.rows, core); return tx ? { transactions: tx, lines: r.lines } : { error: 'unreadable', lines: r.lines };
       });
     }
     if (kind === 'xlsx' || kind === 'xls') {
@@ -985,6 +998,12 @@
     if (file.size > 20 * 1024 * 1024) { toast('This file is too big for a statement'); return; }
     toast('Reading the statement…');
     file.arrayBuffer().then(readStatement).then(function (r) {
+      // An invoice uploaded here instead of on the Invoices tab: recognise it and offer to add it there.
+      if (r.lines && (!r.transactions || r.transactions.length < 3) && window.SummaInvoice && SummaInvoice.looksLike(r.lines)) {
+        $('toast').classList.remove('show');
+        showFoundInvoice(SummaInvoice.parse(r.lines), file);
+        return;
+      }
       if (r.error) { toast(IMPORT_ERR[r.error]); return; }
       found = SS.findRegular(r.transactions, state.items, L.todayISO(), L.addMonths, window.Statement);
       $('toast').classList.remove('show');
@@ -1050,6 +1069,146 @@
     toast('Added ' + plural(add.length, 'payment', 'payments'));
   }
 
+  // ---- Invoice files: fill the form from a PDF, keep the PDF on this phone -------------
+
+  var MAX_INV_FILE = 5 * 1024 * 1024;
+  // pending: a file chosen in the open invoice sheet, not saved yet. remove: the saved file is to be removed.
+  var inv = { pending: null, remove: false, filled: [], item: null };
+  var foundInv = null;
+
+  function kb(n) { return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.0', '') + ' MB'; }
+  function fileMetaText(m) { return 'PDF, ' + kb(m.size) + ', added ' + shortDate(m.added); }
+  function fileRecord(file, buf) {
+    var blob = new Blob([buf], { type: 'application/pdf' });
+    return { blob: blob, meta: { name: file.name || 'invoice.pdf', size: file.size || blob.size, added: L.todayISO() } };
+  }
+
+  function invSetup(item) {
+    inv = { pending: null, remove: false, filled: [], item: item || null };
+    ['i-name', 'i-date'].forEach(function (id) { $(id).classList.remove('filled'); });
+    $('i-amount').parentNode.classList.remove('filled');
+    invRender();
+  }
+
+  function invRender() {
+    var editing = !!inv.item;
+    var saved = inv.item && inv.item.file && !inv.remove ? inv.item.file : null;
+    var shown = inv.pending ? inv.pending.meta : saved;
+    $('inv-upload').hidden = $('inv-or').hidden = editing || !!inv.pending;
+    $('inv-chip').hidden = editing || !inv.pending;
+    $('inv-att').hidden = !editing;
+    $('att-card').hidden = $('att-links').hidden = !shown;
+    $('att-add').hidden = !!shown;
+    if (shown) { $('att-name').textContent = shown.name; $('att-meta').textContent = fileMetaText(shown); }
+  }
+
+  function markFilled(id) { var e = $(id); (id === 'i-amount' ? e.parentNode : e).classList.add('filled'); inv.filled.push(id); }
+
+  /** Put what we read from the invoice into the form (only into the new-invoice form). */
+  function invFill(p) {
+    if (p.name) { $('i-name').value = p.name; markFilled('i-name'); }
+    if (p.amount) { $('i-amount').value = p.amount.toFixed(2).replace('.', ','); markFilled('i-amount'); }
+    if (p.dueDate) { $('i-date').value = p.dueDate; markFilled('i-date'); }
+  }
+
+  $('inv-file-input').addEventListener('change', function () {
+    var file = this.files && this.files[0]; if (!file || !open || open.type !== 'invoice') return;
+    if (file.size > MAX_INV_FILE) { toast('This file is too big. Up to 5 MB'); return; }
+    file.arrayBuffer().then(function (buf) {
+      if (window.Statement.sniff(new Uint8Array(buf)) !== 'pdf') { toast('Choose a PDF file of the invoice'); return; }
+      inv.pending = fileRecord(file, buf); inv.remove = false;
+      if (inv.item) { invRender(); return; }          // editing: just attach
+      $('inv-chip-name').textContent = inv.pending.meta.name;
+      $('inv-chip-sub').textContent = 'Reading the invoice…';
+      invRender();
+      return window.PdfImport.read(buf.slice(0)).then(function (r) {
+        var p = r.lines ? SummaInvoice.parse(r.lines) : { name: null, amount: null, dueDate: null };
+        var any = p.name || p.amount || p.dueDate;
+        if (any) invFill(p);
+        $('inv-chip-sub').textContent = any ? 'We filled in the fields, check them before adding'
+          : "We couldn't read the details, please fill them in. The file stays attached";
+      });
+    }).catch(function () { toast("Couldn't open this file"); });
+  });
+
+  function invRemoveFile() {
+    if (inv.pending) {
+      inv.pending = null;
+      if (!inv.item) {                                  // new invoice: clear what the file filled in
+        inv.filled.forEach(function (id) { $(id).value = id === 'i-date' ? L.addDays(L.todayISO(), 14) : ''; });
+        invSetup(null);
+        return;
+      }
+    } else if (inv.item && inv.item.file) inv.remove = true;
+    invRender();
+  }
+
+  function openBlob(blob) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  function invOpen() {
+    if (inv.pending) { openBlob(inv.pending.blob); return; }
+    if (!inv.item || !window.SummaFiles) return;
+    SummaFiles.get(inv.item.id).then(function (rec) {
+      if (rec && rec.blob) openBlob(rec.blob); else toast('This file is no longer on this phone');
+    }, function () { toast("Couldn't open the file"); });
+  }
+
+  /** After saving a payment: store its file, or delete the removed one. On failure the payment forgets the file. */
+  function saveInvoiceFile(id, rec) {
+    if (!window.SummaFiles) return;
+    var job = rec ? SummaFiles.put(id, { blob: rec.blob, name: rec.meta.name, size: rec.meta.size, added: rec.meta.added }) : SummaFiles.del(id);
+    if (rec) SummaFiles.persist();
+    job.catch(function () {
+      if (!rec) return;
+      commit(function () { var it = itemById(id); if (it) delete it.file; });
+      renderAll();
+      toast("Couldn't keep the file on this phone. The invoice is saved without it");
+    });
+  }
+
+  // An invoice that came in through "From a file"
+  function showFoundInvoice(p, file) {
+    foundInv = { p: p, file: file };
+    $('if-name').textContent = p.name || 'Not found';
+    $('if-amount').textContent = p.amount ? eur.format(p.amount) : 'Not found';
+    $('if-date').textContent = p.dueDate ? longDate(p.dueDate) : 'Not found';
+    showDialog('sheet-invfound');
+  }
+
+  function foundToForm() {
+    var f = foundInv; if (!f) return;
+    hideDialog('sheet-invfound');
+    openSheet('invoice', null);
+    return f.file.arrayBuffer().then(function (buf) {
+      inv.pending = fileRecord(f.file, buf);
+      invFill(f.p);
+      $('inv-chip-name').textContent = inv.pending.meta.name;
+      $('inv-chip-sub').textContent = 'We filled in the fields, check them before adding';
+      invRender();
+    });
+  }
+
+  function foundAdd() {
+    var f = foundInv; if (!f) return;
+    var p = f.p, res = L.validateInvoice({ name: p.name || '', amount: p.amount ? String(p.amount) : '', dueDate: p.dueDate || '' }, L.todayISO());
+    if (!res.ok) { foundEdit(); return; }                  // something is missing: let the person fill it in
+    f.file.arrayBuffer().then(function (buf) {
+      var rec = fileRecord(f.file, buf), item = res.value;
+      item.id = newId(); item.createdAt = new Date().toISOString(); item.file = rec.meta;
+      if (!commit(function () { state.items.push(item); })) return;
+      saveInvoiceFile(item.id, rec);
+      hideDialog('sheet-invfound'); foundInv = null;
+      fbCount(); happyUntil = Date.now() + 3500; renderAll(); setTimeout(renderAll, 3600);
+      toast(item.name + ' added to Invoices');
+    });
+  }
+  function foundEdit() { foundToForm(); foundInv = null; }
+
   // ---- Toast (with optional Undo) and buttons --------------------------------
 
   var toastTimer = null, toastUndo = null;
@@ -1103,6 +1262,12 @@
     else if (b.dataset.action === 'import') openImport();
     else if (b.dataset.action === 'import-no') { setTip('importNo', true); renderAll(); }
     else if (b.dataset.action === 'close-import') hideDialog('sheet-import');
+    else if (b.dataset.action === 'inv-upload') { var fi = $('inv-file-input'); fi.value = ''; fi.click(); }
+    else if (b.dataset.action === 'inv-file-remove') invRemoveFile();
+    else if (b.dataset.action === 'inv-open') invOpen();
+    else if (b.dataset.action === 'close-invfound') hideDialog('sheet-invfound');
+    else if (b.dataset.action === 'invfound-add') foundAdd();
+    else if (b.dataset.action === 'invfound-edit') foundEdit();
     else if (b.dataset.action === 'import-add') addImported();
     else if (b.dataset.pick) { closePicker(); openSheet(b.dataset.pick, null); }
     else if (b.dataset.action === 'delete') onDelete();

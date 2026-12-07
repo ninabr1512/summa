@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.56">
+<link rel="stylesheet" href="style.css?v=0.9.57">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -296,6 +296,7 @@
 
 <!-- No accept list: on iPhone it greys out CSV files in the picker (seen in budget-check). The type is checked from the content. -->
 <input id="import-file" type="file" hidden>
+<input id="inv-file-input" type="file" accept="application/pdf,.pdf" hidden>
 
 <dialog id="sheet-import" class="sheet" tabindex="-1" aria-labelledby="import-sheet-h">
   <div class="sheet-body">
@@ -311,6 +312,23 @@
   </div>
 </dialog>
 
+<dialog id="sheet-invfound" class="sheet" tabindex="-1" aria-labelledby="invfound-h">
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <h2 id="invfound-h">This is an invoice</h2>
+      <button type="button" class="icon-btn close" data-action="close-invfound" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="import-lead">It looks like a bill, not a bank statement. We'll add it to Invoices</p>
+    <div class="found-inv">
+      <div class="found-row"><span>Who to pay</span><b id="if-name"></b></div>
+      <div class="found-row"><span>Amount</span><b id="if-amount"></b></div>
+      <div class="found-row"><span>Due date</span><b id="if-date"></b></div>
+    </div>
+    <button class="primary" type="button" data-action="invfound-add">Add to Invoices</button>
+    <button class="ghost" type="button" data-action="invfound-edit">Edit details</button>
+  </div>
+</dialog>
+
 <dialog id="sheet-add" class="sheet" tabindex="-1" aria-labelledby="add-sheet-h">
   <div class="sheet-body">
     <div class="sheet-head">
@@ -321,7 +339,7 @@
     </div>
     <button class="pick pick-import" type="button" data-action="import">
       <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
-      <span class="pick-text"><span class="pick-title">From a bank statement</span><span class="pick-sub">Summa finds regular payments for you</span></span>
+      <span class="pick-text"><span class="pick-title">From a file</span><span class="pick-sub">A bank statement or an invoice</span></span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </button>
     <button class="pick" type="button" data-pick="subscription">
@@ -449,6 +467,18 @@
       </button>
     </div>
 
+    <div id="inv-upload" class="inv-upload">
+      <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+      <span class="inv-upload-text"><b>Fill in from a file</b><span>Upload the invoice PDF and we'll fill in who to pay, the amount and the due date</span></span>
+      <button type="button" data-action="inv-upload">Upload</button>
+    </div>
+    <p id="inv-or" class="or">or fill in yourself</p>
+    <div id="inv-chip" class="inv-chip" hidden>
+      <svg class="doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/></svg>
+      <span class="inv-chip-text"><b id="inv-chip-name"></b><span id="inv-chip-sub"></span></span>
+      <button type="button" class="inv-chip-x" data-action="inv-file-remove" aria-label="Remove the file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
     <label class="field" for="i-name">Who to pay</label>
     <input id="i-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Dentist, Elektrum" aria-describedby="ie-name">
     <p id="ie-name" class="err" role="alert"></p>
@@ -461,6 +491,18 @@
     <p class="field-hint">Already late? Pick the date it was due.</p>
     <input id="i-date" name="dueDate" type="date" aria-describedby="ie-date">
     <p id="ie-date" class="err" role="alert"></p>
+
+    <div id="inv-att" class="inv-att" hidden>
+      <p class="att-h">Invoice file</p>
+      <div id="att-card" class="att">
+        <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+        <span class="att-text"><b id="att-name"></b><span id="att-meta"></span></span>
+        <button type="button" class="att-open" data-action="inv-open">Open</button>
+      </div>
+      <div id="att-links" class="att-links"><button type="button" data-action="inv-upload">Replace</button><button type="button" class="rm" data-action="inv-file-remove">Remove file</button></div>
+      <button id="att-add" type="button" class="att-add" data-action="inv-upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>Attach the invoice PDF</button>
+      <p class="att-note">Stored on this phone only</p>
+    </div>
 
     <button id="i-submit" class="primary" type="submit">Add invoice</button>
     <button id="i-delete" class="danger" type="button" data-action="delete" hidden>Delete</button>
@@ -511,16 +553,18 @@
 </section>
 
 <script src="../env.js?v=2"></script>
-<script src="config.js?v=0.9.56"></script>
-<script src="logic.js?v=0.9.56"></script>
-<script src="bankrows.js?v=0.9.56"></script>
-<script src="vendor/fflate.min.js?v=0.9.56"></script>
-<script src="xlsx.js?v=0.9.56"></script>
-<script src="xls.js?v=0.9.56"></script>
-<script src="pdfimport.js?v=0.9.56"></script>
-<script src="statement.js?v=0.9.56"></script>
-<script src="pet.js?v=0.9.56"></script>
+<script src="config.js?v=0.9.57"></script>
+<script src="logic.js?v=0.9.57"></script>
+<script src="bankrows.js?v=0.9.57"></script>
+<script src="vendor/fflate.min.js?v=0.9.57"></script>
+<script src="xlsx.js?v=0.9.57"></script>
+<script src="xls.js?v=0.9.57"></script>
+<script src="invoice.js?v=0.9.57"></script>
+<script src="files.js?v=0.9.57"></script>
+<script src="pdfimport.js?v=0.9.57"></script>
+<script src="statement.js?v=0.9.57"></script>
+<script src="pet.js?v=0.9.57"></script>
 <script src="analytics.js?v=2"></script>
-<script src="app.js?v=0.9.56"></script>
+<script src="app.js?v=0.9.57"></script>
 </body>
 </html>

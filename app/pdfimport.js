@@ -193,6 +193,18 @@
     return { ok: true, rows: rows, mode: 'lines' };
   }
 
+  /** Pages of text pieces → text lines, top to bottom, page after page. */
+  function pagesToLines(pages) {
+    var out = [];
+    (pages || []).forEach(function (items) {
+      toLines(items).forEach(function (line) {
+        var t = line.cells.map(function (c) { return c.text; }).join(' ').replace(/\s+/g, ' ').trim();
+        if (t) out.push(t);
+      });
+    });
+    return out;
+  }
+
   /** Browser: ArrayBuffer of a PDF → Promise<{ ok, rows } | { ok:false, error }>. */
   var lib = null;
   function load() {
@@ -219,7 +231,11 @@
         }));
       }
       return Promise.all(jobs);
-    }).then(itemsToRows, function (e) {
+    }).then(function (pages) {
+      var res = itemsToRows(pages);
+      res.lines = pagesToLines(pages);      // plain text lines, for reading an invoice (invoice.js)
+      return res;
+    }, function (e) {
       return { ok: false, error: e && e.name === 'PasswordException' ? 'pdf_locked' : 'pdf_bad' };
     });
     // Never leave the user waiting forever.
@@ -231,7 +247,7 @@
     });
   }
 
-  var api = { itemsToRows: itemsToRows, read: read };
+  var api = { itemsToRows: itemsToRows, pagesToLines: pagesToLines, read: read };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PdfImport = api;
 })(this);
