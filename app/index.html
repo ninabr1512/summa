@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.62">
+<link rel="stylesheet" href="style.css?v=0.9.63">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -107,8 +107,7 @@
     <div class="info-panel">
       <button class="info-row" type="button" data-action="sync">
         <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-        <span class="info-text"><span class="info-title">Stays on this phone</span><span class="info-sub">Sync across devices is coming</span><span class="info-link">Get notified</span></span>
-        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        <span class="info-text"><span class="info-title">Your payments stay on this phone</span><span class="info-sub">An account for all your devices is coming</span><span class="info-link" id="wl-link">Get notified</span></span>
       </button>
     </div>
   </section>
@@ -308,6 +307,31 @@
     <p id="import-lead" class="import-lead"></p>
     <ul id="import-list" class="import-list"></ul>
     <button id="import-add" class="primary" type="button" data-action="import-add">Add selected</button>
+  </div>
+</dialog>
+
+<dialog id="sheet-waitlist" class="sheet" tabindex="-1" aria-labelledby="wl-h">
+  <form id="wl-form" novalidate>
+    <div class="sheet-head">
+      <h2 id="wl-h">Get a note when it's ready</h2>
+      <button type="button" class="icon-btn close" data-action="close-waitlist" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="import-lead">Soon you'll have an account to see your payments on any device. We'll email you once when it's ready.</p>
+    <label class="field" for="wl-name">Your name, optional</label>
+    <input id="wl-name" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60">
+    <label class="field" for="wl-email">Email</label>
+    <input id="wl-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" aria-describedby="wl-err">
+    <p id="wl-err" class="err" role="alert"></p>
+    <p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>Only for this one email. We won't share it.</span></p>
+    <button id="wl-send" class="primary" type="submit">Notify me</button>
+  </form>
+  <div id="wl-done" class="sheet-body" hidden>
+    <div class="sheet-head">
+      <h2>You're on the list</h2>
+      <button type="button" class="icon-btn close" data-action="close-waitlist" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p id="wl-done-text" class="import-lead"></p>
+    <button class="primary" type="button" data-action="close-waitlist">Done</button>
   </div>
 </dialog>
 
@@ -555,18 +579,18 @@
 </section>
 
 <script src="../env.js?v=2"></script>
-<script src="config.js?v=0.9.62"></script>
-<script src="logic.js?v=0.9.62"></script>
-<script src="bankrows.js?v=0.9.62"></script>
-<script src="vendor/fflate.min.js?v=0.9.62"></script>
-<script src="xlsx.js?v=0.9.62"></script>
-<script src="xls.js?v=0.9.62"></script>
-<script src="invoice.js?v=0.9.62"></script>
-<script src="files.js?v=0.9.62"></script>
-<script src="pdfimport.js?v=0.9.62"></script>
-<script src="statement.js?v=0.9.62"></script>
-<script src="pet.js?v=0.9.62"></script>
-<script src="analytics.js?v=2"></script>
-<script src="app.js?v=0.9.62"></script>
+<script src="config.js?v=0.9.63"></script>
+<script src="logic.js?v=0.9.63"></script>
+<script src="bankrows.js?v=0.9.63"></script>
+<script src="vendor/fflate.min.js?v=0.9.63"></script>
+<script src="xlsx.js?v=0.9.63"></script>
+<script src="xls.js?v=0.9.63"></script>
+<script src="invoice.js?v=0.9.63"></script>
+<script src="files.js?v=0.9.63"></script>
+<script src="pdfimport.js?v=0.9.63"></script>
+<script src="statement.js?v=0.9.63"></script>
+<script src="pet.js?v=0.9.63"></script>
+<script src="analytics.js?v=3"></script>
+<script src="app.js?v=0.9.63"></script>
 </body>
 </html>

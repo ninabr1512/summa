@@ -287,7 +287,7 @@ body {
 /* Proximity: 22px between field groups, 8px between a label and its own field. */
 .field { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin: 22px 2px 8px; padding: 0; line-height: 1.3; }
 .sheet-head + .field { margin-top: 10px; }
-.sheet input[type="text"], .sheet input[type="date"], .money {
+.sheet input[type="text"], .sheet input[type="email"], .sheet input[type="date"], .money {
   width: 100%; font: inherit; font-size: 17px; color: var(--ink);
   background: #fff; border: 1.5px solid #dcd8ea; border-radius: 14px; padding: 13px 14px;
   -webkit-appearance: none; appearance: none; min-height: 50px;
@@ -727,3 +727,4 @@ input.filled, .money.filled { box-shadow: 0 0 0 2px #dcd3ff inset; }
 #fb-topic-l[hidden], #fb-topics[hidden] { display: none; }
 
 .guide-link { display: block; margin: 22px auto 0; padding: 10px 14px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+#wl-form[hidden], #wl-done[hidden] { display: none; }

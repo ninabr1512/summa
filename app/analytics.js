@@ -34,6 +34,7 @@
     'imported': 'Added payments from a bank statement',
     'push-on': 'Turned on reminders',
     'feedback-sent': 'Sent feedback',
+    'waitlist-joined': 'Left an email for accounts and sync',
     'returned-3d': 'Opened again 3+ days after the first visit',
     'returned-7d': 'Opened again 7+ days after the first visit',
     'tap-get-app': 'Landing: tapped Get the app',

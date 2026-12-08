@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.62';
+  var APP_VERSION = '0.9.63';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -1091,6 +1091,46 @@
     toast('Added ' + plural(add.length, 'payment', 'payments'));
   }
 
+  // ---- Waitlist: an email when accounts with sync are ready --------------------------
+  var WL_KEY = 'summa.wl';
+  function wlSaved() { try { return localStorage.getItem(WL_KEY) || ''; } catch (e) { return ''; } }
+  function wlDone(email, name) {
+    $('wl-done-text').textContent = (name ? 'Thanks, ' + name + '! ' : 'Thanks! ') + "We'll write to " + email + ' when your account is ready. Changed your mind? Tell us in Feedback.';
+    $('wl-form').hidden = true; $('wl-done').hidden = false;
+  }
+  function wlPaintLink() { $('wl-link').textContent = wlSaved() ? "You're on the list" : 'Get notified'; }
+  function openWaitlist() {
+    var saved = wlSaved();
+    $('wl-err').textContent = ''; $('wl-email').removeAttribute('aria-invalid');
+    if (saved) wlDone(saved, '');
+    else { $('wl-form').hidden = false; $('wl-done').hidden = true; }
+    showDialog('sheet-waitlist');
+    if (!saved) setTimeout(function () { $('wl-email').focus(); }, 60);
+  }
+  $('wl-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('wl-email').value.trim(), name = $('wl-name').value.trim().slice(0, 60);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      $('wl-err').textContent = 'Check the email, it looks incomplete';
+      $('wl-email').setAttribute('aria-invalid', 'true'); $('wl-email').focus();
+      return;
+    }
+    $('wl-err').textContent = ''; $('wl-email').removeAttribute('aria-invalid');
+    var cfg = window.SUMMA_SERVER || {};
+    $('wl-send').disabled = true; $('wl-send').textContent = 'Sending…';
+    fetch(cfg.url + '/functions/v1/' + (cfg.waitlistFn || 'waitlist'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: email, name: name })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem(WL_KEY, email.toLowerCase()); } catch (er) {}
+      track('once', 'waitlist-joined');
+      wlPaintLink(); wlDone(email.toLowerCase(), name);
+    }).catch(function () {
+      $('wl-err').textContent = "Couldn't send. Check your connection and try again";
+    }).then(function () { $('wl-send').disabled = false; $('wl-send').textContent = 'Notify me'; });
+  });
+  wlPaintLink();
+
   // ---- Name suggestions: popular services, so people don't have to type ----------------
   // Names only: prices differ from person to person, so the amount stays for them to fill in.
   var SUGGEST = {
@@ -1351,7 +1391,8 @@
     else if (b.dataset.action === 'settings') { location.hash = 'settings'; setTimeout(renderPushDiag, 50); }
     else if (b.dataset.action === 'push-local') pushLocal();
     else if (b.dataset.action === 'push-on') turnOn();
-    else if (b.dataset.action === 'sync') toast('The sync sign-up is coming next');
+    else if (b.dataset.action === 'sync') openWaitlist();
+    else if (b.dataset.action === 'close-waitlist') hideDialog('sheet-waitlist');
   });
 
   // Re-check after midnight or when the app comes back to the foreground.

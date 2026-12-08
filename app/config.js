@@ -4,5 +4,5 @@
 window.SUMMA_SERVER = {
   url: 'https://sipijgjiaghtddxjcesv.supabase.co',
   key: 'sb_publishable_dIkTpyulc1BcIQ4I41ByAA_-VP-hWpO',   // publishable key: public by design
-  feedbackFn: 'feedback'   // the Edge Function that saves feedback (its code: supabase/functions/feedback/index.ts)
+  feedbackFn: 'feedback', waitlistFn: 'waitlist'   // the Edge Function that saves feedback (its code: supabase/functions/feedback/index.ts)
 };
