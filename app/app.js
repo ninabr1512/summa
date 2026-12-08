@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.65';
+  var APP_VERSION = '0.9.66';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -1092,8 +1092,20 @@
   }
 
   // ---- Waitlist: an email when accounts with sync are ready --------------------------
+  // On this phone: { email, device }. device is a random id made when joining; only this phone can remove its entry.
   var WL_KEY = 'summa.wl';
-  function wlSaved() { try { return localStorage.getItem(WL_KEY) || ''; } catch (e) { return ''; } }
+  function wlGet() {
+    var raw = ''; try { raw = localStorage.getItem(WL_KEY) || ''; } catch (e) {}
+    if (!raw) return null;
+    try { var v = JSON.parse(raw); if (v && v.email) return v; } catch (e) {}
+    return { email: raw, device: '' };                       // saved by an early test build: no device id
+  }
+  function wlSaved() { var v = wlGet(); return v ? v.email : ''; }
+  function newDeviceId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var a = new Uint8Array(16); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
   function wlDone(email, name) {
     $('wl-done-text').textContent = (name ? 'Thanks, ' + name + '! ' : 'Thanks! ') + "We'll write to " + email + ' when your account is ready. Changed your mind? Turn it off in Settings.';
     $('wl-form').hidden = true; $('wl-done').hidden = false;
@@ -1105,16 +1117,20 @@
     if (saved) $('wl-settings-p').textContent = "We'll email " + saved + ' once, when accounts with sync are ready.';
   }
   function wlRemove() {
-    var email = wlSaved(); if (!email) return;
-    var cfg = window.SUMMA_SERVER || {};
-    $('wl-remove').disabled = true; $('wl-remove').textContent = 'Removing…';
-    fetch(cfg.url + '/functions/v1/' + (cfg.waitlistFn || 'waitlist'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: email, remove: true })
-    }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
+    var saved = wlGet(); if (!saved) return;
+    var done = function () {
       try { localStorage.removeItem(WL_KEY); } catch (er) {}
       wlPaintLink();
       toast("Done. We won't email you about sync");
+    };
+    if (!saved.device) { done(); return; }                    // early test entry: nothing this phone can remove
+    var cfg = window.SUMMA_SERVER || {};
+    $('wl-remove').disabled = true; $('wl-remove').textContent = 'Removing…';
+    fetch(cfg.url + '/functions/v1/' + (cfg.waitlistFn || 'waitlist'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: saved.email, device: saved.device, remove: true })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      done();
     }).catch(function () { toast("Couldn't remove it. Check your connection and try again"); })
       .then(function () { $('wl-remove').disabled = false; $('wl-remove').textContent = "Don't notify me about sync"; });
   }
@@ -1135,13 +1151,13 @@
       return;
     }
     $('wl-err').textContent = ''; $('wl-email').removeAttribute('aria-invalid');
-    var cfg = window.SUMMA_SERVER || {};
+    var cfg = window.SUMMA_SERVER || {}, device = newDeviceId();
     $('wl-send').disabled = true; $('wl-send').textContent = 'Sending…';
     fetch(cfg.url + '/functions/v1/' + (cfg.waitlistFn || 'waitlist'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: email, name: name })
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: email, name: name, device: device })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      try { localStorage.setItem(WL_KEY, email.toLowerCase()); } catch (er) {}
+      try { localStorage.setItem(WL_KEY, JSON.stringify({ email: email.toLowerCase(), device: device })); } catch (er) {}
       track('once', 'waitlist-joined');
       wlPaintLink(); wlDone(email.toLowerCase(), name);
     }).catch(function () {
