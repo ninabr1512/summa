@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.61';
+  var APP_VERSION = '0.9.62';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -1335,7 +1335,6 @@
         .catch(function (e) { if (e && e.message === 'denied') toast('Notifications are off, so no reminders'); })
         .then(function () { renderAll(); });
     }
-    else if (b.dataset.action === 'tips-again') { setTip('pay', false); setTip('badge', false); setTip('importNo', false); location.hash = ''; toast('Tips will show again'); }
     else if (b.dataset.action === 'intro-next') {
       var i = introIndex();
       if (i >= introTrack.children.length - 1) { track('once', 'intro-done'); hideIntro(); }
