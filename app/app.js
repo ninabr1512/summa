@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.60';
+  var APP_VERSION = '0.9.61';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -498,7 +498,7 @@
     fbPaint();
   }
   // 4-5 stars: what they like most (chips) plus a free text. Otherwise just the text box: what to fix.
-  var FB_GOOD = [['reminders', 'Reminders'], ['onestop', 'Everything in one place'], ['import', 'Reading my statement'], ['look', 'How it looks']];
+  var FB_GOOD = [['reminders', 'Reminders'], ['simple', 'Simple to use'], ['look', 'How it looks'], ['import', 'Adding from files']];
   var FB_PH_GOOD = 'For example: I like that Summa… or it would be even better if…';
   var FB_PH_FIX = "For example: I'd like Summa to… or I don't know how to find…";
   function fbTopics() {
