@@ -723,3 +723,5 @@ input.filled, .money.filled { box-shadow: 0 0 0 2px #dcd3ff inset; }
 .suggest[hidden] { display: none; }
 .suggest button { height: 32px; padding: 0 12px; border: 1px solid #dcd7f0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .suggest button:active { background: var(--accent-soft); }
+
+#fb-topic-l[hidden], #fb-topics[hidden] { display: none; }

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.59';
+  var APP_VERSION = '0.9.60';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -497,24 +497,17 @@
     $('fb-form').hidden = false; $('fb-thanks').hidden = true; $('fb-err').hidden = true;
     fbPaint();
   }
-  // The question under the stars follows the rating: what they like (4-5) or what to fix (1-3).
-  var FB_SETS = {
-    none: { q: 'What is it about?', ph: '', topics: [['feature', 'Missing feature'], ['broken', "Something's broken"], ['find', "Can't find something"], ['review', 'General review']] },
-    good: { q: 'What do you like most?', ph: 'For example: I like that Summa… or it would be even better if…',
-      topics: [['reminders', 'Reminders'], ['onestop', 'Everything in one place'], ['import', 'Reading my statement'], ['look', 'How it looks']] },
-    bad: { q: 'What should we fix?', ph: '', topics: [['feature', 'Missing feature'], ['broken', "Something's broken"], ['find', "Can't find something"], ['other', 'Something else']] }
-  };
-  var fbSet = '';
+  // 4-5 stars: what they like most (chips) plus a free text. Otherwise just the text box: what to fix.
+  var FB_GOOD = [['reminders', 'Reminders'], ['onestop', 'Everything in one place'], ['import', 'Reading my statement'], ['look', 'How it looks']];
+  var FB_PH_GOOD = 'For example: I like that Summa… or it would be even better if…';
+  var FB_PH_FIX = "For example: I'd like Summa to… or I don't know how to find…";
   function fbTopics() {
-    var key = fbForm.rating >= 4 ? 'good' : fbForm.rating ? 'bad' : 'none';
-    if (key === fbSet) return;
-    fbSet = key;
-    var set = FB_SETS[key];
-    $('fb-topic-l').textContent = set.q;
-    $('fb-text').placeholder = set.ph;
-    var ids = set.topics.map(function (t) { return t[0]; });
-    if (ids.indexOf(fbForm.topic) < 0) fbForm.topic = '';
-    document.querySelectorAll('#fb-topics .chip').forEach(function (c, i) { c.dataset.topic = set.topics[i][0]; c.textContent = set.topics[i][1]; });
+    var good = fbForm.rating >= 4;
+    $('fb-topic-l').hidden = $('fb-topics').hidden = !good;
+    $('fb-text-l').textContent = good ? 'Tell us more' : 'What should we fix?';
+    $('fb-text').placeholder = good ? FB_PH_GOOD : FB_PH_FIX;
+    if (!good) fbForm.topic = '';
+    document.querySelectorAll('#fb-topics .chip').forEach(function (c, i) { c.dataset.topic = FB_GOOD[i][0]; c.textContent = FB_GOOD[i][1]; });
   }
   function fbPaint() {
     fbTopics();
