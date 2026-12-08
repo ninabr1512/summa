@@ -259,6 +259,11 @@ eq('invoice form: errors', L.validateInvoice({ name: '', amount: '0', dueDate: '
   var subtotal = ['Arve 7', 'Firma AS', 'Kokku km-ta 10,00', 'Kokku 12,40'];
   eq('invoice: plain total takes the last one', I.parse(subtotal).amount, 12.4);
   eq('invoice: a statement is not an invoice', I.looksLike(['Konto väljavõte', 'Algsaldo 100,00', 'Arve 12 Kokku 5,00', 'Tähtaeg 01.01.2027']), false);
+  var elisa = ['1 / 2', 'Elisa arve', 'Periood 1. november - 30. november 2026', 'MARI MAASIKAS', 'Arve nr 2053679998', 'Kuupäev 01.12.2026',
+    'Maksetähtaeg 18.12.2026', 'Viitenumber 201284324 (maksekorraldusele)', 'Laekumised novembris 81,12', 'Perioodi arve (maksetähtaeg 18.12.2026) 38,69',
+    'Kuulub tasumisele 38,69 €', 'Internetiteenused 25,461 6,111 31,572', 'Arve kokku EUR Summa Käibemaksumäär Käibemaks Summa kokku', 'Elisa Eesti AS Swedbank EE08', 'Reg.nr 10069659'];
+  eq('invoice: elisa, name from the title, "kuulub tasumisele"', I.parse(elisa), { name: 'Elisa', amount: 38.69, dueDate: '2026-12-18' });
+  eq('invoice: name from the footer', I.parse(['ARVE 12', 'Maksetähtaeg 01.01.2027', 'Kokku 10,00', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'Telia Eesti AS, Mustamäe tee 3']).name, 'Telia Eesti AS, Mustamäe tee 3'.split(',')[0]);
   eq('invoice: nothing found', I.parse(['Hello', 'World']), { name: null, amount: null, dueDate: null });
 })();
 

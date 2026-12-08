@@ -12,7 +12,7 @@
 
   // Amount labels, the most specific first: "to pay" beats a plain "total".
   var AMOUNT_LABELS = [
-    /tasumisele kuulub|kokku tasuda|tasuda kokku|maksmisele kuulub|summa tasumiseks|tasumisele/i,
+    /tasumisele kuulub|kuulub tasumisele|kokku tasuda|tasuda kokku|maksmisele kuulub|summa tasumiseks|tasumisele/i,
     /amount due|total due|balance due|amount to pay|to pay|please pay/i,
     /к оплате|итого к оплате|сумма к оплате/i,
     /arve summa|kokku käibemaksuga|kokku koos käibemaksuga|summa kokku|kokku/i,
@@ -25,6 +25,8 @@
   var COMPANY = /(^|[\s,])(AS|OÜ|OU|SA|MTÜ|FIE|UAB|SIA|AB|Oy|Ltd|LLC|GmbH|Inc|BV|S\.?A\.?)([\s,.]|$)/;
   var MONEY = /(?:€\s?)?[+\-]?\d{1,3}(?:[  .,]?\d{3})*[.,]\d{2}(?!\d)(?:\s?(?:€|EUR))?/gi;
   var DATE = /(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})(?!\d)|(\d{4})-(\d{1,2})-(\d{1,2})/;
+  var TITLE = /^(.{2,30}?)\s+(arve|invoice|счет|счёт)$/i;
+  var GENERIC = /^(e-?|kreedit|ettemaksu|perioodi|tasumata|uus|teie|sinu|your|tax|proforma|ваш|новый)$/i;
   var BUYER = /^(ostja|klient|maksja|buyer|customer|bill to|покупатель|плательщик|клиент)\b/i;
 
   function money(s) {
@@ -73,6 +75,12 @@
     return s.length >= 2 && /[A-Za-zÀ-žЀ-ӿ]/.test(s) ? s : null;
   }
 
+  /** "Elisa Eesti AS Swedbank EE08…" → "Elisa Eesti AS": the name ends with its legal form. */
+  function companyName(line) {
+    var m = String(line).match(/^(.*?[^\s,]\s+(AS|OÜ|OU|SA|MTÜ|FIE|UAB|SIA|AB|Oy|Ltd|LLC|GmbH|Inc|BV))(?=[\s,.]|$)/);
+    return cleanName(m ? m[1] : String(line).split(',')[0]);
+  }
+
   function payee(lines) {
     for (var i = 0; i < lines.length; i++) {
       if (!PAYEE_LABELS.test(lines[i])) continue;
@@ -80,12 +88,21 @@
       if (rest) return rest;
       if (i + 1 < lines.length) { var next = cleanName(lines[i + 1]); if (next) return next; }
     }
+    // A title like "Elisa arve" or "Telia invoice": the seller's name is before the word.
+    for (var t = 0; t < Math.min(lines.length, 15); t++) {
+      var tm = lines[t].match(TITLE);
+      if (tm && !GENERIC.test(tm[1])) { var tn = cleanName(tm[1]); if (tn) return tn; }
+    }
     // No label: the first company name in the top part of the page, skipping the buyer's block.
     var top = lines.slice(0, Math.max(12, Math.ceil(lines.length * 0.4))), buyer = false;
     for (var j = 0; j < top.length; j++) {
       if (BUYER.test(top[j])) { buyer = true; continue; }
       if (buyer) { buyer = false; continue; }   // the line right after "Buyer:" is the buyer
-      if (COMPANY.test(top[j]) && !INVOICE_WORD.test(top[j].split(/\s+/)[0])) { var n = cleanName(top[j]); if (n) return n; }
+      if (COMPANY.test(top[j]) && !INVOICE_WORD.test(top[j].split(/\s+/)[0])) { var n = companyName(top[j]); if (n) return n; }
+    }
+    // Still nothing: big companies put their legal name in the footer ("Elisa Eesti AS, Reg.nr …").
+    for (var f = lines.length - 1; f >= top.length; f--) {
+      if (COMPANY.test(lines[f]) && !BUYER.test(lines[f])) { var fn = companyName(lines[f]); if (fn) return fn; }
     }
     return null;
   }
