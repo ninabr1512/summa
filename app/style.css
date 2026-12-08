@@ -728,3 +728,4 @@ input.filled, .money.filled { box-shadow: 0 0 0 2px #dcd3ff inset; }
 
 .guide-link { display: block; margin: 22px auto 0; padding: 10px 14px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
 #wl-form[hidden], #wl-done[hidden] { display: none; }
+.req { margin-left: 2px; color: #b52c38; }
