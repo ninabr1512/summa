@@ -1,4 +1,4 @@
-// Summa: waitlist for accounts and sync. POST { email, name? }
+// Summa: waitlist for accounts and sync. POST { email, name? } to join, POST { email, remove: true } to leave.
 // Keeps the email (lower case) and an optional name, for one email when accounts are ready.
 // The same email twice updates the name instead of adding a second row.
 // Deploy with "Verify JWT" turned OFF: the app has no login.
@@ -32,6 +32,10 @@ Deno.serve(async (req) => {
   const name = typeof b?.name === 'string' && b.name.trim() ? b.name.trim().slice(0, 60) : null;
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  if (b?.remove === true) {
+    const del = await db.from('waitlist').delete().eq('email', email);
+    return del.error ? json(req, { error: 'save_failed' }, 500) : json(req, { ok: true });
+  }
   const { error } = await db.from('waitlist').upsert({ email, name, origin }, { onConflict: 'email' });
   return error ? json(req, { error: 'save_failed' }, 500) : json(req, { ok: true });
 });

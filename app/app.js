@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.64';
+  var APP_VERSION = '0.9.65';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -1095,10 +1095,29 @@
   var WL_KEY = 'summa.wl';
   function wlSaved() { try { return localStorage.getItem(WL_KEY) || ''; } catch (e) { return ''; } }
   function wlDone(email, name) {
-    $('wl-done-text').textContent = (name ? 'Thanks, ' + name + '! ' : 'Thanks! ') + "We'll write to " + email + ' when your account is ready. Changed your mind? Tell us in Feedback.';
+    $('wl-done-text').textContent = (name ? 'Thanks, ' + name + '! ' : 'Thanks! ') + "We'll write to " + email + ' when your account is ready. Changed your mind? Turn it off in Settings.';
     $('wl-form').hidden = true; $('wl-done').hidden = false;
   }
-  function wlPaintLink() { $('wl-link').textContent = wlSaved() ? "You're on the list" : 'Get notified'; }
+  function wlPaintLink() {
+    var saved = wlSaved();
+    $('wl-link').textContent = saved ? "You're on the list" : 'Get notified';
+    $('wl-settings').hidden = !saved;
+    if (saved) $('wl-settings-p').textContent = "We'll email " + saved + ' once, when accounts with sync are ready.';
+  }
+  function wlRemove() {
+    var email = wlSaved(); if (!email) return;
+    var cfg = window.SUMMA_SERVER || {};
+    $('wl-remove').disabled = true; $('wl-remove').textContent = 'Removing…';
+    fetch(cfg.url + '/functions/v1/' + (cfg.waitlistFn || 'waitlist'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email: email, remove: true })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.removeItem(WL_KEY); } catch (er) {}
+      wlPaintLink();
+      toast("Done. We won't email you about sync");
+    }).catch(function () { toast("Couldn't remove it. Check your connection and try again"); })
+      .then(function () { $('wl-remove').disabled = false; $('wl-remove').textContent = "Don't notify me about sync"; });
+  }
   function openWaitlist() {
     var saved = wlSaved();
     $('wl-err').textContent = ''; $('wl-email').removeAttribute('aria-invalid');
@@ -1393,6 +1412,7 @@
     else if (b.dataset.action === 'push-on') turnOn();
     else if (b.dataset.action === 'sync') openWaitlist();
     else if (b.dataset.action === 'close-waitlist') hideDialog('sheet-waitlist');
+    else if (b.dataset.action === 'waitlist-remove') wlRemove();
   });
 
   // Re-check after midnight or when the app comes back to the foreground.

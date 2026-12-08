@@ -19,7 +19,7 @@ create table if not exists public.waitlist (
 -- Row Level Security on and no policies: the public key can't read or write it.
 -- Only the waitlist Edge Function writes, with the service role.
 alter table public.waitlist enable row level security;
-grant select, insert, update on public.waitlist to service_role;
+grant select, insert, update, delete on public.waitlist to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
 -- To read it: select email, name, created_at from public.waitlist where origin = 'https://yoursumma.app' order by created_at;
