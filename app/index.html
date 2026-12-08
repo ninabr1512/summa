@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=0.9.58">
+<link rel="stylesheet" href="style.css?v=0.9.59">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -371,6 +371,7 @@
 
     <label class="field" for="f-name">Name</label>
     <input id="f-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Netflix" aria-describedby="e-name">
+    <div class="suggest" id="sg-f-name" hidden></div>
     <p id="e-name" class="err" role="alert"></p>
 
     <label class="field" for="f-amount">Amount</label>
@@ -414,6 +415,7 @@
 
     <label class="field" for="l-name">Provider or name</label>
     <input id="l-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. ESTO, Inbank, car loan" aria-describedby="le-name">
+    <div class="suggest" id="sg-l-name" hidden></div>
     <p id="le-name" class="err" role="alert"></p>
 
     <label class="field" for="l-amount">Monthly payment</label>
@@ -481,6 +483,7 @@
 
     <label class="field" for="i-name">Who to pay</label>
     <input id="i-name" name="name" type="text" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="e.g. Dentist, Elektrum" aria-describedby="ie-name">
+    <div class="suggest" id="sg-i-name" hidden></div>
     <p id="ie-name" class="err" role="alert"></p>
 
     <label class="field" for="i-amount">Amount</label>
@@ -553,18 +556,18 @@
 </section>
 
 <script src="../env.js?v=2"></script>
-<script src="config.js?v=0.9.58"></script>
-<script src="logic.js?v=0.9.58"></script>
-<script src="bankrows.js?v=0.9.58"></script>
-<script src="vendor/fflate.min.js?v=0.9.58"></script>
-<script src="xlsx.js?v=0.9.58"></script>
-<script src="xls.js?v=0.9.58"></script>
-<script src="invoice.js?v=0.9.58"></script>
-<script src="files.js?v=0.9.58"></script>
-<script src="pdfimport.js?v=0.9.58"></script>
-<script src="statement.js?v=0.9.58"></script>
-<script src="pet.js?v=0.9.58"></script>
+<script src="config.js?v=0.9.59"></script>
+<script src="logic.js?v=0.9.59"></script>
+<script src="bankrows.js?v=0.9.59"></script>
+<script src="vendor/fflate.min.js?v=0.9.59"></script>
+<script src="xlsx.js?v=0.9.59"></script>
+<script src="xls.js?v=0.9.59"></script>
+<script src="invoice.js?v=0.9.59"></script>
+<script src="files.js?v=0.9.59"></script>
+<script src="pdfimport.js?v=0.9.59"></script>
+<script src="statement.js?v=0.9.59"></script>
+<script src="pet.js?v=0.9.59"></script>
 <script src="analytics.js?v=2"></script>
-<script src="app.js?v=0.9.58"></script>
+<script src="app.js?v=0.9.59"></script>
 </body>
 </html>

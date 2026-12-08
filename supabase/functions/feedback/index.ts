@@ -5,7 +5,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const ALLOWED = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://ninabr1512.github.io').split(',').map((s) => s.trim());
-const TOPICS = ['feature', 'broken', 'find', 'review'];
+const TOPICS = ['feature', 'broken', 'find', 'review', 'other', 'reminders', 'onestop', 'import', 'look'];
 const DEVICES = ['ios', 'android', 'desktop'];
 
 function cors(req: Request) {

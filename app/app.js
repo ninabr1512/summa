@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.58';
+  var APP_VERSION = '0.9.59';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -287,7 +287,15 @@
     }
 
     // The add tiles are for the very first payment; after that the pearl button does the job.
-    $('add-section').hidden = items.length > 0;
+    // First payment: all three types. After that, "Add more" with the types not added yet.
+    var have = {};
+    items.forEach(function (it) { have[it.type] = true; });
+    document.querySelectorAll('#add-section .add-tile').forEach(function (t) { t.hidden = items.length > 0 && !!have[t.dataset.add]; });
+    $('add-section').hidden = items.length > 0 && have.subscription && have.loan && have.invoice;
+    $('add-h').textContent = items.length ? 'Add more' : 'Add your first payment';
+    var addSec = $('add-section'), banner = $('import-banner');
+    if (items.length && addSec.nextElementSibling !== banner) banner.parentNode.insertBefore(addSec, banner);
+    else if (!items.length && banner.nextElementSibling !== addSec) banner.parentNode.insertBefore(addSec, banner.nextSibling);
     // The statement banner helps at the start; it goes away after an import, a dismiss or three payments.
     $('import-banner').hidden = items.length >= 3 || !!tips.imported || !!tips.importNo;
 
@@ -489,7 +497,27 @@
     $('fb-form').hidden = false; $('fb-thanks').hidden = true; $('fb-err').hidden = true;
     fbPaint();
   }
+  // The question under the stars follows the rating: what they like (4-5) or what to fix (1-3).
+  var FB_SETS = {
+    none: { q: 'What is it about?', ph: '', topics: [['feature', 'Missing feature'], ['broken', "Something's broken"], ['find', "Can't find something"], ['review', 'General review']] },
+    good: { q: 'What do you like most?', ph: 'For example: I like that Summa… or it would be even better if…',
+      topics: [['reminders', 'Reminders'], ['onestop', 'Everything in one place'], ['import', 'Reading my statement'], ['look', 'How it looks']] },
+    bad: { q: 'What should we fix?', ph: '', topics: [['feature', 'Missing feature'], ['broken', "Something's broken"], ['find', "Can't find something"], ['other', 'Something else']] }
+  };
+  var fbSet = '';
+  function fbTopics() {
+    var key = fbForm.rating >= 4 ? 'good' : fbForm.rating ? 'bad' : 'none';
+    if (key === fbSet) return;
+    fbSet = key;
+    var set = FB_SETS[key];
+    $('fb-topic-l').textContent = set.q;
+    $('fb-text').placeholder = set.ph;
+    var ids = set.topics.map(function (t) { return t[0]; });
+    if (ids.indexOf(fbForm.topic) < 0) fbForm.topic = '';
+    document.querySelectorAll('#fb-topics .chip').forEach(function (c, i) { c.dataset.topic = set.topics[i][0]; c.textContent = set.topics[i][1]; });
+  }
   function fbPaint() {
+    fbTopics();
     document.querySelectorAll('#fb-stars button').forEach(function (b) {
       var n = +b.dataset.star;
       b.classList.toggle('on', n <= fbForm.rating);
@@ -741,6 +769,7 @@
     $(c.submit).textContent = c.submits[item ? 1 : 0];
     $(c.del).hidden = !item;
     c.fill(item, today);
+    if (SUGGEST[c.fields.name[0]]) suggestPaint(c.fields.name[0]);
     var sheet = $(c.sheet);
     if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
     sheet.focus({ preventScroll: true });
@@ -1069,6 +1098,40 @@
     toast('Added ' + plural(add.length, 'payment', 'payments'));
   }
 
+  // ---- Name suggestions: popular services, so people don't have to type ----------------
+  // Names only: prices differ from person to person, so the amount stays for them to fill in.
+  var SUGGEST = {
+    'f-name': ['Netflix', 'Spotify', 'YouTube Premium', 'Apple One', 'iCloud+', 'Google One', 'ChatGPT Plus', 'Disney+', 'HBO Max', 'Amazon Prime', 'Go3', 'Storytel', 'Telia', 'Elisa', 'Tele2', 'MyFitness'],
+    'l-name': ['ESTO', 'Inbank', 'Klarna', 'LHV', 'Swedbank', 'SEB', 'Bigbank', 'Coop Pank', 'Luminor', 'Car loan', 'Home loan'],
+    'i-name': ['Elisa', 'Telia', 'Tele2', 'Eesti Energia', 'Elektrum', 'Tallinna Vesi', 'Utilitas', 'Apartment association', 'Dentist']
+  };
+  function suggestPaint(id) {
+    var box = $('sg-' + id), input = $(id);
+    var q = input.value.trim().toLowerCase();
+    if (open && open.id) { box.hidden = true; return; }       // editing: the name is already there
+    var list = SUGGEST[id], picks;
+    if (!q) picks = list.slice(0, 6);
+    else {
+      var starts = list.filter(function (n) { return n.toLowerCase().indexOf(q) === 0; });
+      var has = list.filter(function (n) { var l = n.toLowerCase(); return l.indexOf(q) > 0 || l.split(' ').some(function (w, i) { return i && w.indexOf(q) === 0; }); });
+      picks = starts.concat(has.filter(function (n) { return starts.indexOf(n) < 0; })).filter(function (n) { return n.toLowerCase() !== q; }).slice(0, 6);
+    }
+    box.textContent = '';
+    picks.forEach(function (n) { var b = el('button', '', n); b.type = 'button'; b.dataset.suggest = n; box.appendChild(b); });
+    box.hidden = !picks.length;
+  }
+  Object.keys(SUGGEST).forEach(function (id) {
+    $(id).addEventListener('input', function () { suggestPaint(id); });
+    $('sg-' + id).addEventListener('click', function (e) {
+      var b = e.target.closest('[data-suggest]'); if (!b) return;
+      var input = $(id);
+      input.value = b.dataset.suggest; input.dispatchEvent(new Event('input', { bubbles: true }));
+      $('sg-' + id).hidden = true;
+      var next = input.form && input.form.querySelector('input[inputmode="decimal"], .money input');
+      if (next) next.focus();
+    });
+  });
+
   // ---- Invoice files: fill the form from a PDF, keep the PDF on this phone -------------
 
   var MAX_INV_FILE = 5 * 1024 * 1024;
@@ -1106,7 +1169,7 @@
 
   /** Put what we read from the invoice into the form (only into the new-invoice form). */
   function invFill(p) {
-    if (p.name) { $('i-name').value = p.name; markFilled('i-name'); }
+    if (p.name) { $('i-name').value = p.name; markFilled('i-name'); $('sg-i-name').hidden = true; }
     if (p.amount) { $('i-amount').value = p.amount.toFixed(2).replace('.', ','); markFilled('i-amount'); }
     if (p.dueDate) { $('i-date').value = p.dueDate; markFilled('i-date'); }
   }
