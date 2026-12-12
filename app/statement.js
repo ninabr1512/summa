@@ -25,6 +25,10 @@
       var payee = get('payee'), desc = get('desc');
       if (SKIP.test(payee + ' ' + desc)) continue;
       var d = core.parseDate(get('date')), amt = core.parseSigned(get('amount'));
+      if (map.amount === undefined) {                       // separate money out / money in columns
+        var o = core.parseSigned(get('debit')), n = core.parseSigned(get('credit'));
+        amt = (o === null && n === null) ? null : (n ? Math.abs(n) : 0) - (o ? Math.abs(o) : 0);
+      }
       if (!d || amt === null || amt === 0) continue;
       var dc = get('dc').toLowerCase();
       out.push({ date: iso(d), amount: Math.abs(amt), out: dc ? dc === 'd' : amt < 0, name: payee, details: desc });

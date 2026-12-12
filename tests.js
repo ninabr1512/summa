@@ -267,5 +267,43 @@ eq('invoice form: errors', L.validateInvoice({ name: '', amount: '0', dueDate: '
   eq('invoice: nothing found', I.parse(['Hello', 'World']), { name: null, amount: null, dueDate: null });
 })();
 
+// --- More CSV shapes and invoice languages (made-up data)
+(function () {
+  var S = require('./app/statement.js'), core = require('./app/bankrows.js'), I = require('./app/invoice.js');
+  function tx(csv) { var p = S.parseStatement(csv, core); return p ? p.transactions : null; }
+  var rev = ['Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance',
+    'CARD_PAYMENT,Current,2026-09-12 10:01:02,2026-09-13 08:00:00,Spotify,-10.99,0.00,EUR,COMPLETED,100.00',
+    'CARD_PAYMENT,Current,2026-10-12 10:01:02,2026-10-13 08:00:00,Spotify,-10.99,0.00,EUR,COMPLETED,89.01'].join('\n');
+  var r = tx(rev);
+  eq('csv: revolut, comma, english, iso dates with time', r && [r.length, r[0].date, r[0].amount, r[0].out, r[0].details], [2, '2026-09-12', 10.99, true, 'Spotify']);
+  var meta = ['Account statement for EE12 3456, generated 01.12.2026', 'Period: 01.09.2026 - 30.11.2026', '',
+    'Date;Description;Money out;Money in;Balance',
+    '12.09.26;Netflix;12,99 EUR;;100,00', '01.10.26;Salary;;1 500,00 EUR;1600,00'].join('\n');
+  r = tx(meta);
+  eq('csv: info lines on top, money out and in columns, EUR in amounts, 2-digit years',
+    r && r.map(function (x) { return [x.date, x.amount, x.out]; }), [['2026-09-12', 12.99, true], ['2026-10-01', 1500, false]]);
+  var tab = 'Kuupäev\tSaaja\tSumma\n31. jaan 2026\tElisa\t-38,69\n28 Feb 2026\tElisa\t-38,69';
+  r = tx(tab);
+  eq('csv: tabs and month names', r && r.map(function (x) { return x.date; }), ['2026-01-31', '2026-02-28']);
+  var de = 'Buchungstag;Zahlungsempfänger;Betrag\n2026.09.01;Telekom;12,50-\n2026.10.01;Telekom;12,50-';
+  r = tx(de);
+  eq('csv: german headers, yyyy.mm.dd, trailing minus', r && [r.length, r[0].name, r[0].out, r[1].amount], [2, 'Telekom', true, 12.5]);
+  eq('csv: amount parsing', ['EUR 12,50', '1\'234.50', '12.50-', '−8,00'].map(core.parseSigned), [12.5, 1234.5, -12.5, -8]);
+
+  var langs = {
+    latvian: ['Rēķins Nr. 77', 'SIA Tele Labs', 'Apmaksāt līdz 20.12.2026', 'Kopā apmaksai 19,90 EUR'],
+    lithuanian: ['PVM sąskaita faktūra Nr. 5', 'Pardavėjas: UAB Šviesa', 'Apmokėti iki 2026-12-21', 'Mokėti iš viso 44,00 €'],
+    finnish: ['Lasku 123', 'Myyjä: Sähkö Oy', 'Eräpäivä 22.12.2026', 'Maksettava yhteensä 61,20 €'],
+    german: ['Rechnung Nr. 9', 'Verkäufer: Muster GmbH', 'Zahlbar bis 23.12.2026', 'Zu zahlen 99,00 EUR'],
+    russian: ['Счёт № 12 от 01.12.2026', 'Получатель: Ремонт OÜ', 'Оплатить до 24.12.2026', 'Итого к оплате 15,00']
+  };
+  Object.keys(langs).forEach(function (k) {
+    var p = I.parse(langs[k]);
+    eq('invoice: ' + k + ' recognised with amount and due date', [I.looksLike(langs[k]), p.amount !== null, p.dueDate !== null, !!p.name], [true, true, true, true]);
+  });
+  eq('invoice: a date on the "to pay" line is not read as money', I.parse(['Arve', 'Tasumisele kuulub kuni 18.12.2026: 38,69']).amount, 38.69);
+  eq('invoice: a statement mentioning "arve" is still a statement', I.looksLike(['Konto väljavõte', 'Algsaldo 100,00', 'ELISA arve 123 38,69', 'Maksetähtaeg 18.12.2026']), false);
+})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

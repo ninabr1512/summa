@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.66';
+  var APP_VERSION = '0.9.67';
   var STORE_KEY = 'summa.v1';
   var L = SummaLogic;
 
@@ -997,8 +997,8 @@
       var tx = x.ok ? SS.fromRows(x.rows, core) : null;
       return Promise.resolve(tx ? { transactions: tx } : { error: 'unreadable' });
     }
-    // Text: UTF-8 first, then the Baltic and Cyrillic Windows encodings banks still use.
-    var encs = ['utf-8', 'windows-1257', 'windows-1251'];
+    // Text: UTF-16 if the file says so (Excel's "Unicode text"), else UTF-8, then the Baltic and Cyrillic Windows encodings banks still use.
+    var encs = bytes[0] === 0xFF && bytes[1] === 0xFE ? ['utf-16le'] : bytes[0] === 0xFE && bytes[1] === 0xFF ? ['utf-16be'] : ['utf-8', 'windows-1257', 'windows-1251'];
     for (var i = 0; i < encs.length; i++) {
       var text; try { text = new TextDecoder(encs[i]).decode(bytes); } catch (e) { continue; }
       var p = SS.parseStatement(text, core);
@@ -1009,19 +1009,21 @@
   }
 
   var IMPORT_ERR = {
-    unreadable: "Couldn't find payments in this file. Try the statement as CSV, Excel or PDF from your internet bank",
+    unreadable: "Couldn't find payments or an invoice in this file. Try the statement as CSV, Excel or PDF from your internet bank, or the invoice as a PDF",
     pdf_locked: 'This PDF has a password. Save it without one and try again',
-    pdf_scan: 'This PDF is a scan, so there is no text to read. Download the statement as CSV or PDF from your internet bank'
+    pdf_scan: "This PDF is a scan, so there is no text to read. Download the statement or the invoice as a PDF with text, not a photo or scan"
   };
 
   $('import-file').addEventListener('change', function () {
     var file = this.files && this.files[0]; if (!file) return;
-    if (/^(image|video|audio)\//.test(file.type)) { toast("That's not a bank statement"); return; }
+    if (/^image\//.test(file.type)) { toast("Photos can't be read yet. Upload the PDF of the invoice or the statement file"); return; }
+    if (/^(video|audio)\//.test(file.type)) { toast("That's not a statement or an invoice"); return; }
     if (file.size > 20 * 1024 * 1024) { toast('This file is too big for a statement'); return; }
-    toast('Reading the statement…');
+    toast('Reading the file…');
     file.arrayBuffer().then(readStatement).then(function (r) {
       // An invoice uploaded here instead of on the Invoices tab: recognise it and offer to add it there.
-      if (r.lines && (!r.transactions || r.transactions.length < 3) && window.SummaInvoice && SummaInvoice.looksLike(r.lines)) {
+      // Line items on an invoice can look like a few transactions, so only a long list counts as a statement.
+      if (r.lines && (!r.transactions || r.transactions.length < 10) && window.SummaInvoice && SummaInvoice.looksLike(r.lines)) {
         $('toast').classList.remove('show');
         showFoundInvoice(SummaInvoice.parse(r.lines), file);
         return;

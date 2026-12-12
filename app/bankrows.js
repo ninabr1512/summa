@@ -15,12 +15,19 @@
   // Header names, lower-case: Estonian, English, Russian, Latvian, Lithuanian.
   // A header cell matches if it equals a name, or (second pass) contains it — "Дата операции" contains "дата".
   var COLS = {
-    date:   ['kuupäev', 'kuupaev', 'tehingu kuupäev', 'date', 'booking date', 'transaction date', 'value date',
-             'дата', 'дата операции', 'дата проводки', 'datums', 'data'],
-    amount: ['summa', 'amount', 'сумма', 'summa (eur)', 'amount (eur)', 'summa eur', 'сумма операции', 'suma'],
+    date:   ['kuupäev', 'kuupaev', 'tehingu kuupäev', 'date', 'booking date', 'transaction date', 'value date', 'started date', 'completed date',
+             'дата', 'дата операции', 'дата проводки', 'datums', 'data', 'päivämäärä', 'kirjauspäivä', 'datum', 'bokföringsdag',
+             'buchungstag', 'buchungsdatum', 'data operacji', 'fecha'],
+    amount: ['summa', 'amount', 'сумма', 'summa (eur)', 'amount (eur)', 'summa eur', 'сумма операции', 'suma', 'määrä',
+             'belopp', 'betrag', 'kwota', 'importe', 'montant', 'transaction amount'],
+    // Some banks put money out and money in into two columns instead of one signed amount.
+    debit:  ['deebet', 'debit', 'debet', 'debets', 'debetas', 'дебет', 'расход', 'списание', 'money out', 'paid out', 'withdrawal',
+             'väljaminek', 'väljaminekud', 'out', 'debit amount', 'išlaidos'],
+    credit: ['kreedit', 'credit', 'kredit', 'kredīts', 'kreditas', 'кредит', 'приход', 'поступление', 'зачисление', 'money in', 'paid in',
+             'deposit', 'laekumine', 'laekumised', 'in', 'credit amount', 'pajamos'],
     dc:     ['deebet/kreedit', 'deebet/kreedit (d/c)', 'd/k', 'd/c', 'debit/credit', 'debit/credit (d/c)', 'дебет/кредит',
              'debets/kredīts', 'debetas/kreditas'],
-    payee:  ['saaja/maksja', 'sender/receiver name', 'receiver/sender name', 'saatja/saaja nimi', 'saaja/saatja nimi', 'from/to', 'kellelt/kellele', 'saaja/maksja nimi', 'saaja/maksja name', 'payee', 'counterparty', 'beneficiary/payer',
+    payee:  ['saaja/maksja', 'partner name', 'counterparty name', 'payee name', 'merchant', 'recipient', 'saaja/maksaja', 'mottagare', 'empfänger', 'zahlungsempfänger', 'odbiorca', 'sender/receiver name', 'receiver/sender name', 'saatja/saaja nimi', 'saaja/saatja nimi', 'from/to', 'kellelt/kellele', 'saaja/maksja nimi', 'saaja/maksja name', 'payee', 'counterparty', 'beneficiary/payer',
              "beneficiary's/payer's name", 'beneficiary', 'получатель/плательщик', 'получатель', 'плательщик',
              'saņēmējs/maksātājs', 'gavėjas/mokėtojas'],
     desc:   ['selgitus', 'description', 'details', 'explanation', 'kirjeldus', 'назначение', 'назначение платежа',
@@ -87,15 +94,22 @@
     return { rows: rows, delimiter: delim };
   }
 
+  /** The delimiter that splits most lines into the same number of columns (bank files often start with a few info lines). */
   function detectDelimiter(text) {
-    var sample = text.split(/\r?\n/).slice(0, 10).join('\n');
-    var best = ';', bestCount = 0;
-    [';', ',', '\t'].forEach(function (d) {
-      var n = 0, q = false;
-      for (var i = 0; i < sample.length; i++) {
-        if (sample[i] === '"') q = !q; else if (!q && sample[i] === d) n++;
-      }
-      if (n > bestCount) { best = d; bestCount = n; }
+    var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); }).slice(0, 40);
+    var best = ';', bestScore = 0;
+    [';', ',', '\t', '|'].forEach(function (d) {
+      var counts = {};
+      lines.forEach(function (l) {
+        var n = 0, q = false;
+        for (var i = 0; i < l.length; i++) { if (l[i] === '"') q = !q; else if (!q && l[i] === d) n++; }
+        if (n) counts[n] = (counts[n] || 0) + 1;
+      });
+      // Lines that share a column count, weighted by that count: a real table beats commas inside numbers.
+      Object.keys(counts).forEach(function (n) {
+        var score = counts[n] * Math.min(+n, 12);
+        if (score > bestScore) { best = d; bestScore = score; }
+      });
     });
     return best;
   }
@@ -104,7 +118,7 @@
 
   /** Find the header row (within the first 15 rows) and the index of each known column. */
   function mapColumns(rows) {
-    for (var r = 0; r < Math.min(rows.length, 15); r++) {
+    for (var r = 0; r < Math.min(rows.length, 40); r++) {
       var cells = rows[r].map(norm), map = {}, used = {};
       [false, true].forEach(function (loose) {
         Object.keys(COLS).forEach(function (key) {
@@ -118,7 +132,8 @@
           }
         });
       });
-      if (map.date !== undefined && map.amount !== undefined) { map.headerRow = r; return map; }
+      // "Deebet/Kreedit" that only says D or C is matched as dc (exact names first), so it can't be taken for money out.
+      if (map.date !== undefined && (map.amount !== undefined || (map.debit !== undefined && map.credit !== undefined))) { map.headerRow = r; return map; }
     }
     return null;
   }
@@ -133,12 +148,12 @@
     return best.slice(0, 12);
   }
 
-  /** Amount that may be negative: "-12,50", "1 234.56", "−8,00". */
+  /** Amount that may be negative: "-12,50", "1 234.56", "−8,00", "EUR 12,50", "12.50-", "1'234.50". */
   function parseSigned(s) {
-    s = String(s || '').replace(/[\s  €]/g, '').replace(/−/g, '-');
+    s = String(s || '').replace(/[\s\u00a0\u202f\u20ac$\u00a3']/g, '').replace(/[\u2212\u2013]/g, '-').replace(/^(EUR|USD|GBP)|(EUR|USD|GBP)$/i, '');
     if (s === '') return null;
-    var neg = /^-/.test(s) || /^\(.*\)$/.test(s);
-    s = s.replace(/^[-+(]|\)$/g, '');
+    var neg = /^-/.test(s) || /-$/.test(s) || /^\(.*\)$/.test(s);
+    s = s.replace(/^[-+(]|[-)]$/g, '');
     var lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
     if (lc > -1 && ld > -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     else if (lc > -1) s = s.replace(',', '.');
@@ -155,11 +170,23 @@
       var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5);
       return d;
     }
-    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    var m = s.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
     if (m) return mk(+m[1], +m[2], +m[3]);
-    m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);
-    if (m) return mk(+m[3], +m[2], +m[1]);
+    m = s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})(?!\d)/);
+    if (m) return mk(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+    // "31 Jan 2026", "31. jaan 2026", "Jan 31, 2026"
+    var low = s.toLowerCase();
+    m = low.match(/^(\d{1,2})\.?\s*([a-zõäöüа-я]{3,})\.?\s*(\d{4})/);
+    if (m && monthOf(m[2])) return mk(+m[3], monthOf(m[2]), +m[1]);
+    m = low.match(/^([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/);
+    if (m && monthOf(m[1])) return mk(+m[3], monthOf(m[1]), +m[2]);
     return null;
+    function monthOf(w) {
+      var names = [['jan', 'jaan', 'янв'], ['feb', 'veeb', 'фев'], ['mar', 'märts', 'мар'], ['apr', 'апр'], ['may', 'mai', 'мая', 'май'],
+        ['jun', 'juuni', 'июн'], ['jul', 'juuli', 'июл'], ['aug', 'авг'], ['sep', 'сен'], ['oct', 'okt', 'окт'], ['nov', 'ноя'], ['dec', 'dets', 'дек']];
+      for (var i = 0; i < 12; i++) if (names[i].some(function (n) { return w.indexOf(n) === 0; })) return i + 1;
+      return 0;
+    }
     function mk(y, mo, d) {
       if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
       var dt = new Date(Date.UTC(y, mo - 1, d));

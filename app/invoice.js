@@ -7,27 +7,39 @@
 (function (root) {
   'use strict';
 
-  var INVOICE_WORD = /\b(arve|arve nr|invoice|bill|счет|счёт|счет-фактура|faktura|rēķins|sąskaita)\b/i;
-  var STATEMENT_WORD = /(konto ?väljavõte|account statement|выписка по сч|algsaldo|opening balance)/i;
+  // Word boundaries that work for any alphabet (\b only knows Latin letters, so "счет" never matched).
+  function words(list, flags) { return new RegExp('(?:^|[^\\p{L}])(?:' + list.join('|') + ')(?=$|[^\\p{L}])', 'u' + (flags || 'i')); }
+
+  // "Invoice" in the languages people around the Baltic are likely to get bills in.
+  var INVOICE_WORD = words([
+    'invoice', 'bill', 'tax invoice',                                   // English
+    'arve', 'arved', 'arvet', 'e-arve', 'arve nr',                      // Estonian
+    'rēķins', 'rēķina', 'rekins', 'pavadzīme',                          // Latvian
+    'sąskaita', 'sąskaitos', 'saskaita', 'sąskaita faktūra', 'pvm sąskaita faktūra', // Lithuanian
+    'lasku', 'laskun', 'faktura', 'fakturan', 'fakturaen', 'rachunek',  // Finnish, Swedish, Danish, Norwegian, Polish
+    'rechnung', 'factuur', 'facture', 'factura', 'fatura', 'fattura',   // German, Dutch, French, Spanish, Portuguese, Italian
+    'счет', 'счёт', 'счета', 'счет-фактура', 'счёт-фактура', 'инвойс', 'квитанция', 'рахунок' // Russian, Ukrainian
+  ]);
+  var STATEMENT_WORD = /(konto ?väljavõte|kontoväljavõte|account statement|bank statement|выписка по сч|выписка со сч|algsaldo|opening balance|sākuma atlikums|pradinis likutis|alkusaldo|ingående saldo|anfangssaldo)/i;
 
   // Amount labels, the most specific first: "to pay" beats a plain "total".
   var AMOUNT_LABELS = [
     /tasumisele kuulub|kuulub tasumisele|kokku tasuda|tasuda kokku|maksmisele kuulub|summa tasumiseks|tasumisele/i,
-    /amount due|total due|balance due|amount to pay|to pay|please pay/i,
-    /к оплате|итого к оплате|сумма к оплате/i,
-    /arve summa|kokku käibemaksuga|kokku koos käibemaksuga|summa kokku|kokku/i,
+    /amount due|total due|balance due|amount to pay|total to pay|to pay|please pay|amount payable|total payable/i,
+    /к оплате|итого к оплате|сумма к оплате|сумма к уплате|до сплати|kopā apmaksai|summa apmaksai|apmaksai|mokėti iš viso|iš viso mokėti|mokėtina suma|maksettava yhteensä|maksettava|att betala|zu zahlen|zahlbetrag|rechnungsbetrag|montant à payer|net à payer|do zapłaty|total a pagar|importe a pagar|totale da pagare|te betalen/i,
+    /arve summa|kokku käibemaksuga|kokku koos käibemaksuga|summa kokku|kokku|kopā|iš viso|yhteensä|summa|gesamtbetrag|gesamt|total ttc|razem|totale/i,
     /grand total|total/i,
-    /итого|всего/i
+    /итого|всего|разом/i
   ];
   var LAST_WINS = 3;   // from this label on, a subtotal can come first: take the last match on the page
-  var DUE_LABELS = /maksetähtaeg|maksetähtpäev|tasumise tähtaeg|tasumistähtaeg|tähtaeg|due date|payment due|pay by|due on|срок оплаты|оплатить до|срок платежа/i;
-  var PAYEE_LABELS = /^(makse saaja|maksesaaja|saaja|müüja|teenusepakkuja|seller|supplier|payee|beneficiary|recipient|from|получатель|продавец|поставщик)\s*:?\s*/i;
-  var COMPANY = /(^|[\s,])(AS|OÜ|OU|SA|MTÜ|FIE|UAB|SIA|AB|Oy|Ltd|LLC|GmbH|Inc|BV|S\.?A\.?)([\s,.]|$)/;
+  var DUE_LABELS = /maksetähtaeg|maksetähtpäev|tasumise tähtaeg|tasumistähtaeg|tähtaeg|due date|payment due|pay by|due on|payable by|срок оплаты|оплатить до|срок платежа|оплата до|сплатити до|термін оплати|apmaksāt līdz|samaksas termiņš|maksājuma termiņš|apmaksas termiņš|apmokėti iki|mokėjimo terminas|mokėti iki|eräpäivä|förfallodatum|förfallodag|betala senast|forfaldsdato|forfallsdato|fällig am|fälligkeitsdatum|zahlbar bis|zahlungsziel|date d'échéance|échéance|termin płatności|fecha de vencimiento|vencimiento|scadenza|vervaldatum/i;
+  var PAYEE_LABELS = /^(makse saaja|maksesaaja|saaja|müüja|teenusepakkuja|seller|supplier|payee|beneficiary|recipient|from|получатель|продавец|поставщик|отримувач|saņēmējs|pārdevējs|piegādātājs|gavėjas|pardavėjas|tiekėjas|myyjä|betalningsmottagare|säljare|zahlungsempfänger|verkäufer|lieferant|sprzedawca|vendeur|proveedor)\s*:?\s*/iu;
+  var COMPANY = /(^|[\s,])(AS|OÜ|OU|SA|MTÜ|FIE|UAB|SIA|AB|Oy|Oyj|ApS|A\/S|Ltd|LLC|GmbH|Inc|BV|ООО|S\.?A\.?)([\s,.]|$)/;
   var MONEY = /(?:€\s?)?[+\-]?\d{1,3}(?:[  .,]?\d{3})*[.,]\d{2}(?!\d)(?:\s?(?:€|EUR))?/gi;
   var DATE = /(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})(?!\d)|(\d{4})-(\d{1,2})-(\d{1,2})/;
-  var TITLE = /^(.{2,30}?)\s+(arve|invoice|счет|счёт)$/i;
+  var TITLE = /^(.{2,30}?)\s+(arve|invoice|bill|lasku|faktura|rechnung|rēķins|sąskaita|счет|счёт)$/iu;
   var GENERIC = /^(e-?|kreedit|ettemaksu|perioodi|tasumata|uus|teie|sinu|your|tax|proforma|ваш|новый)$/i;
-  var BUYER = /^(ostja|klient|maksja|buyer|customer|bill to|покупатель|плательщик|клиент)\b/i;
+  var BUYER = /^(ostja|klient|maksja|buyer|customer|bill to|покупатель|плательщик|клиент|pircējs|maksātājs|klients|pirkėjas|mokėtojas|klientas|ostaja|asiakas|köpare|kund|käufer|kunde|rechnungsempfänger|nabywca|acheteur|cliente)(?=$|[^\p{L}])/iu;
 
   function money(s) {
     var c = String(s).replace(/€|EUR|\s| /gi, '');
@@ -39,7 +51,8 @@
   }
 
   function moneyIn(line) {
-    var m = String(line).match(MONEY);
+    // Dates first out: "18.12.2026" would otherwise read as 18,12
+    var m = String(line).replace(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}/g, ' ').match(MONEY);
     if (!m) return null;
     var vals = m.map(money).filter(function (v) { return v !== null && v > 0; });
     return vals.length ? vals[vals.length - 1] : null;   // the last number on a line is usually the sum
